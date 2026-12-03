@@ -1,0 +1,1 @@
+"""Notificadores de promoções."""

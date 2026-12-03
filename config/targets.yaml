@@ -1,0 +1,191 @@
+settings:
+  retention_days: 7
+  price_drop_renotify_percent: 5.0
+  request_timeout_seconds: 15
+  max_alerts_per_run: 15
+  notification_channel: telegram
+
+sources:
+  - name: kabum_hardware
+    type: kabum
+    enabled: true
+    params:
+      mode: category
+      category: hardware
+      page_size: 40
+      sort: most_searched
+
+  - name: kabum_busca_rtx
+    type: kabum
+    enabled: true
+    params:
+      mode: search
+      query: placa de video rtx
+      page_size: 25
+      sort: price_asc
+
+  - name: promobit_informatica
+    type: promobit
+    enabled: true
+    params:
+      url: https://www.promobit.com.br/promocoes/informatica/
+
+  - name: promobit_geral
+    type: promobit
+    enabled: true
+    params:
+      url: https://www.promobit.com.br/
+
+  - name: pelando_recentes
+    type: pelando
+    enabled: true
+    params:
+      mode: recent
+
+  - name: pelando_busca_rtx
+    type: pelando
+    enabled: true
+    params:
+      mode: search
+      query: rtx
+
+  - name: rss_exemplo
+    type: rss
+    enabled: false
+    params:
+      url: https://example.com/ofertas.xml
+
+rules:
+  - id: gpu_rtx
+    name: Placas de Vídeo RTX
+    category: Hardware PC Gamer
+    enabled: true
+    any_keywords:
+      - rtx 4060
+      - rtx 4060 ti
+      - rtx 4070
+      - rtx 5060
+      - rtx 5070
+    exclude_keywords:
+      - notebook
+      - laptop
+      - pc gamer
+      - computador
+      - cabo
+      - suporte
+      - riser
+    max_price: 4200.0
+    require_price: true
+
+  - id: gpu_rx
+    name: Placas de Vídeo Radeon RX
+    category: Hardware PC Gamer
+    enabled: true
+    any_keywords:
+      - rx 6600
+      - rx 6750
+      - rx 7600
+      - rx 7700
+      - rx 7800
+      - rx 9060
+      - rx 9070
+    exclude_keywords:
+      - notebook
+      - laptop
+      - pc gamer
+      - computador
+    max_price: 3800.0
+    require_price: true
+
+  - id: cpu_gamer
+    name: Processadores Ryzen / Intel
+    category: Hardware PC Gamer
+    enabled: true
+    any_keywords:
+      - ryzen 5 5600
+      - ryzen 7 5700x
+      - ryzen 7 5700x3d
+      - ryzen 5 7600
+      - ryzen 7 7800x3d
+      - ryzen 7 9800x3d
+      - i5-14400
+      - i5-14600
+    exclude_keywords:
+      - notebook
+      - pc gamer
+      - computador
+      - kit upgrade
+    max_price: 2800.0
+    require_price: true
+
+  - id: ssd_nvme
+    name: SSD NVMe 1TB / 2TB
+    category: Hardware PC Gamer
+    enabled: true
+    any_keywords:
+      - ssd nvme
+      - ssd m.2
+      - nvme 1tb
+      - nvme 2tb
+    exclude_keywords:
+      - case
+      - adaptador
+      - dissipador
+      - externo
+      - 256gb
+      - 240gb
+      - 128gb
+    max_price: 700.0
+    require_price: true
+
+  - id: ram_gamer
+    name: Memória RAM DDR4 / DDR5
+    category: Hardware PC Gamer
+    enabled: true
+    any_keywords:
+      - ddr5
+      - ddr4 16gb
+      - ddr4 32gb
+      - memoria ram
+    exclude_keywords:
+      - notebook
+      - sodimm
+      - servidor
+      - ecc
+      - 8gb
+    max_price: 650.0
+    require_price: true
+
+  - id: monitor_gamer
+    name: Monitor Gamer 144Hz+
+    category: Periféricos / Monitores
+    enabled: true
+    any_keywords:
+      - monitor gamer
+      - 144hz
+      - 165hz
+      - 180hz
+      - 240hz
+    exclude_keywords:
+      - suporte
+      - braco
+      - cabo
+      - pelicula
+    max_price: 1600.0
+    require_price: true
+
+  - id: outros_exemplo
+    name: Outros Produtos — Exemplo (Air Fryer / Fone)
+    category: Outros Produtos
+    enabled: false
+    any_keywords:
+      - air fryer
+      - fone bluetooth
+      - kindle
+    exclude_keywords:
+      - capa
+      - forma
+      - papel
+      - acessorio
+    max_price: 450.0
+    require_price: true

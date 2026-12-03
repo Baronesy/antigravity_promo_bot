@@ -1,0 +1,83 @@
+[
+  {
+    "offer_id": "kabum:406001",
+    "source_name": "kabum_hardware",
+    "title": "Placa de Vídeo MSI GeForce RTX 4060 Ventus 2X Black OC, 8GB GDDR6",
+    "price": 1849.90,
+    "reference_price": 2399.90,
+    "url": "https://www.kabum.com.br/produto/406001/rtx-4060-msi?utm_source=test",
+    "store": "KaBuM!",
+    "coupon": "GPUBR5",
+    "available": true
+  },
+  {
+    "offer_id": "kabum:999002",
+    "source_name": "kabum_busca_rtx",
+    "title": "Notebook Gamer Acer Nitro V15 RTX 4060 16GB RAM SSD 512GB",
+    "price": 5499.00,
+    "reference_price": 6299.00,
+    "url": "https://www.kabum.com.br/produto/999002/notebook-rtx-4060",
+    "store": "KaBuM!",
+    "available": true
+  },
+  {
+    "offer_id": "promobit:329901",
+    "source_name": "promobit_informatica",
+    "title": "SSD NVMe Kingston Fury Renegade 2TB M.2 PCIe 4.0",
+    "price": 649.90,
+    "reference_price": 899.90,
+    "url": "https://www.promobit.com.br/oferta/ssd-kingston-2tb-329901",
+    "store": "Amazon",
+    "available": true
+  },
+  {
+    "offer_id": "pelando:ryzen-7-5700x3d-111",
+    "source_name": "pelando_recentes",
+    "title": "Processador AMD Ryzen 7 5700X3D AM4 sem cooler",
+    "price": 1289.00,
+    "reference_price": 1699.00,
+    "url": "https://www.pelando.com.br/d/ryzen-7-5700x3d-111",
+    "store": "Terabyte",
+    "available": true
+  },
+  {
+    "offer_id": "kabum:407099",
+    "source_name": "kabum_hardware",
+    "title": "Placa de Vídeo RTX 4070 Super Triple Fan 12GB",
+    "price": 4599.00,
+    "reference_price": 4999.00,
+    "url": "https://www.kabum.com.br/produto/407099/rtx-4070-super",
+    "store": "KaBuM!",
+    "available": true
+  },
+  {
+    "offer_id": "promobit:329999",
+    "source_name": "promobit_geral",
+    "title": "Fritadeira Elétrica Air Fryer Mondial 4L Preta",
+    "price": 269.90,
+    "reference_price": 399.90,
+    "url": "https://www.promobit.com.br/oferta/air-fryer-mondial-329999",
+    "store": "Mercado Livre",
+    "available": true
+  },
+  {
+    "offer_id": "pelando:monitor-lg-180hz-222",
+    "source_name": "pelando_recentes",
+    "title": "Monitor Gamer LG UltraGear 24 Full HD 180Hz IPS 1ms",
+    "price": 799.00,
+    "reference_price": 1099.00,
+    "url": "https://www.pelando.com.br/d/monitor-lg-180hz-222",
+    "store": "Amazon",
+    "available": true
+  },
+  {
+    "offer_id": "pelando:sem-preco-333",
+    "source_name": "pelando_recentes",
+    "title": "Memória RAM DDR5 32GB (2x16GB) Corsair Vengeance 6000MHz",
+    "price": null,
+    "reference_price": null,
+    "url": "https://www.pelando.com.br/d/sem-preco-333",
+    "store": "Pichau",
+    "available": true
+  }
+]
