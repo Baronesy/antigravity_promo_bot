@@ -7,14 +7,18 @@ from promo_bot.collectors.fixture import FixtureCollector
 from promo_bot.collectors.generic_html import GenericHtmlCollector
 from promo_bot.collectors.generic_json import GenericJsonCollector
 from promo_bot.collectors.kabum import KabumCollector
+from promo_bot.collectors.meupc import MeuPcCollector
 from promo_bot.collectors.pelando import PelandoCollector
 from promo_bot.collectors.promobit import PromobitCollector
 from promo_bot.collectors.rss import RssCollector
+from promo_bot.collectors.telegram_channel import TelegramChannelCollector
 
 _COLLECTORS: dict[str, type[BaseCollector]] = {
     "kabum": KabumCollector,
     "promobit": PromobitCollector,
     "pelando": PelandoCollector,
+    "telegram_channel": TelegramChannelCollector,
+    "meupc": MeuPcCollector,
     "rss": RssCollector,
     "json": GenericJsonCollector,
     "html": GenericHtmlCollector,

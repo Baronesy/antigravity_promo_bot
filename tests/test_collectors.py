@@ -6,10 +6,12 @@ from promo_bot.collectors.fixture import FixtureCollector
 from promo_bot.collectors.generic_html import GenericHtmlCollector
 from promo_bot.collectors.generic_json import GenericJsonCollector
 from promo_bot.collectors.kabum import KabumCollector
+from promo_bot.collectors.meupc import MeuPcCollector
 from promo_bot.collectors.pelando import PelandoCollector
 from promo_bot.collectors.promobit import PromobitCollector
 from promo_bot.collectors.registry import get_collector
 from promo_bot.collectors.rss import RssCollector
+from promo_bot.collectors.telegram_channel import TelegramChannelCollector
 from promo_bot.models import SourceConfig
 
 
@@ -239,3 +241,127 @@ def test_rss_generic_json_generic_html_and_fixture_collectors(tmp_path: Path):
     )
     assert len(fx_offers) == 1
     assert get_collector("kabum").__class__ is KabumCollector
+
+
+def test_kabum_subcategory_keeps_slash_and_generic_html_reference_price_and_exclude():
+    session = MagicMock()
+    session.get.return_value = _mock_response(json_data={"data": []})
+    KabumCollector(session=session).collect(
+        SourceConfig(
+            name="kabum_gpu",
+            type="kabum",
+            params={"mode": "category", "category": "hardware/placa-de-video-vga"},
+        ),
+        timeout=10,
+    )
+    called_url = session.get.call_args.args[0]
+    assert "products-by-category/hardware/placa-de-video-vga?" in called_url
+
+    html_doc = """
+    <article class="product">
+      <div class="product-info">
+        <a href="/gpu-1"><h3 class="tit">RTX 5070 12GB</h3></a>
+        <p class="price-old">R$ 5.200,00</p>
+        <p class="price-new">R$ 3.499,00</p>
+      </div>
+    </article>
+    <article class="product">
+      <div class="product-info">
+        <a href="/gpu-2"><h3 class="tit">RTX 4070 Esgotado</h3></a>
+        <span>Produto Esgotado</span>
+        <p class="price-new">R$ 3.000,00</p>
+      </div>
+    </article>
+    """
+    session.get.return_value = _mock_response(text=html_doc)
+    offers = GenericHtmlCollector(session=session).collect(
+        SourceConfig(
+            name="patoloco_gpu",
+            type="html",
+            params={
+                "url": "https://patoloco.com.br/produtos/placa-de-video",
+                "item_selector": "article.product",
+                "title_selector": "h3.tit",
+                "link_selector": ".product-info > a",
+                "price_selector": "p.price-new",
+                "reference_price_selector": "p.price-old",
+                "store": "Patoloco",
+                "exclude_text_contains": ["esgotado"],
+            },
+        ),
+        timeout=10,
+    )
+    assert len(offers) == 1
+    assert offers[0].price == 3499.0
+    assert offers[0].reference_price == 5200.0
+    assert offers[0].store == "Patoloco"
+
+
+def test_telegram_channel_and_meupc_collectors():
+    tg_html = """
+    <html><body>
+      <div class="tgme_channel_info_header_title">Placas de vídeo do Guiga</div>
+      <div class="tgme_widget_message_wrap">
+        <div class="tgme_widget_message" data-post="guigapromos/101">
+          <div class="tgme_widget_message_text">
+            PATOLOCO | Placa de Vídeo RTX 5060 Ti 8GB<br/>
+            💵 R$\xa02.999<br/>
+            🎟️ Cupom: GUIGA5<br/>
+            <a href="https://patoloco.com.br/rtx-5060-ti?utm_source=tg">https://patoloco.com.br/rtx-5060-ti</a>
+          </div>
+        </div>
+      </div>
+      <div class="tgme_widget_message_wrap">
+        <div class="tgme_widget_message" data-post="guigapromos/102">
+          <div class="tgme_widget_message_text">
+            🔥<br/>Voltou!<br/>
+            Placa de Vídeo ASRock RX 7600 8GB<br/>
+            Resgate todos os cupons desta página: <a href="https://s.shopee.com.br/cupom">cupom</a><br/>
+            ✅ Link do produto: <a href="https://s.shopee.com.br/rx7600">produto</a><br/>
+            💵 R$ 1.747<br/>
+            <a href="?q=%23anuncio">#anuncio</a>
+          </div>
+        </div>
+      </div>
+    </body></html>
+    """
+    session = MagicMock()
+    session.get.return_value = _mock_response(text=tg_html)
+    tg_offers = TelegramChannelCollector(session=session).collect(
+        SourceConfig(name="tg_guiga", type="telegram_channel", params={"channel": "guigapromos"}),
+        timeout=10,
+    )
+    assert len(tg_offers) == 2
+    assert tg_offers[0].offer_id == "tg:guigapromos/101"
+    assert tg_offers[0].title == "Placa de Vídeo RTX 5060 Ti 8GB"
+    assert tg_offers[0].price == 2999.0
+    assert tg_offers[0].coupon == "GUIGA5"
+    assert tg_offers[0].store == "Patoloco"
+    assert tg_offers[0].url == "https://patoloco.com.br/rtx-5060-ti"
+    assert tg_offers[1].url == "https://s.shopee.com.br/rx7600"
+    assert tg_offers[1].price == 1747.0
+
+    meupc_html = """
+    <div class="card">
+      <div class="card-content">
+        <p class="uppertitle">Amazon</p>
+        <h3 class="title"><a href="https://meupc.net/peca/XYZ123/ssd-kingston-1tb">SSD Kingston NV3 1TB</a></h3>
+        <span class="tag is-danger">-35%</span>
+        <a class="preco" href="https://meupc.net/link/Amazon/XYZ123">R$ 389,90</a>
+        <div><strong>Mediana em 90 dias</strong><div>R$ 599,90</div></div>
+      </div>
+    </div>
+    """
+    session.get.return_value = _mock_response(text=meupc_html)
+    meupc_offers = MeuPcCollector(session=session).collect(
+        SourceConfig(name="meupc_ofertas", type="meupc", params={"url": "https://meupc.net/ofertas"}),
+        timeout=10,
+    )
+    assert len(meupc_offers) == 1
+    assert meupc_offers[0].offer_id == "meupc:XYZ123"
+    assert meupc_offers[0].price == 389.90
+    assert meupc_offers[0].reference_price == 599.90
+    assert meupc_offers[0].discount_percent == 35.0
+    assert meupc_offers[0].store == "Amazon"
+    assert get_collector("telegram_channel").__class__ is TelegramChannelCollector
+    assert get_collector("meupc").__class__ is MeuPcCollector

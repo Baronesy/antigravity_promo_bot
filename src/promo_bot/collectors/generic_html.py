@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 
 from promo_bot.collectors.base import BaseCollector, decode_utf8_response
 from promo_bot.models import Offer, SourceConfig
-from promo_bot.normalize import finalize_offer, make_stable_offer_id, parse_brl_price
+from promo_bot.normalize import finalize_offer, make_stable_offer_id, normalize_text, parse_brl_price
 
 
 class GenericHtmlCollector(BaseCollector):
@@ -20,8 +20,15 @@ class GenericHtmlCollector(BaseCollector):
         title_sel = str(params.get("title_selector") or "").strip()
         link_sel = str(params.get("link_selector") or title_sel).strip()
         price_sel = str(params.get("price_selector") or "").strip()
+        ref_price_sel = str(params.get("reference_price_selector") or "").strip()
         store_sel = str(params.get("store_selector") or "").strip()
+        fixed_store = str(params.get("store") or "").strip() or None
         base_url = str(params.get("base_url") or url).strip()
+        exclude_terms = [
+            normalize_text(str(t))
+            for t in (params.get("exclude_text_contains") or [])
+            if normalize_text(str(t))
+        ]
 
         if not url or not item_sel or not title_sel:
             raise ValueError(
@@ -34,6 +41,11 @@ class GenericHtmlCollector(BaseCollector):
 
         offers: list[Offer] = []
         for block in soup.select(item_sel):
+            if exclude_terms:
+                block_norm = normalize_text(block.get_text(" ", strip=True))
+                if any(term in block_norm for term in exclude_terms):
+                    continue
+
             title_el = block.select_one(title_sel)
             link_el = block.select_one(link_sel) if link_sel else title_el
             if not title_el or not link_el:
@@ -51,11 +63,17 @@ class GenericHtmlCollector(BaseCollector):
                 if price_el:
                     price = parse_brl_price(price_el.get_text(" ", strip=True))
 
-            store = None
+            ref_price = None
+            if ref_price_sel:
+                ref_el = block.select_one(ref_price_sel)
+                if ref_el:
+                    ref_price = parse_brl_price(ref_el.get_text(" ", strip=True))
+
+            store = fixed_store
             if store_sel:
                 store_el = block.select_one(store_sel)
                 if store_el:
-                    store = " ".join(store_el.get_text(" ", strip=True).split()) or None
+                    store = " ".join(store_el.get_text(" ", strip=True).split()) or fixed_store
 
             offers.append(
                 finalize_offer(
@@ -64,7 +82,7 @@ class GenericHtmlCollector(BaseCollector):
                         source_name=source.name,
                         title=title,
                         price=price,
-                        reference_price=None,
+                        reference_price=ref_price,
                         discount_percent=None,
                         url=full_url,
                         store=store,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 
 from promo_bot.collectors.base import BaseCollector
 from promo_bot.models import Offer, SourceConfig
@@ -31,9 +31,9 @@ class KabumCollector(BaseCollector):
                 f"&page_number=1&page_size={page_size}&sort={quote_plus(sort)}"
             )
         else:
-            category = str(params.get("category", "hardware")).strip()
+            category = str(params.get("category", "hardware")).strip().strip("/")
             url = (
-                f"{self.CATEGORY_URL.format(category=quote_plus(category))}"
+                f"{self.CATEGORY_URL.format(category=quote(category, safe='/'))}"
                 f"?page_number=1&page_size={page_size}&facet_filters=&sort={quote_plus(sort)}"
             )
 

@@ -106,8 +106,56 @@ class _MemoryNotifier(BaseNotifier):
         self.notices.append("TEST")
 
 
+def _fixture_test_config() -> AppConfig:
+    return AppConfig(
+        settings=AppSettings(max_alerts_per_run=15),
+        sources=[],
+        rules=[
+            FilterRule(
+                id="gpu_rtx",
+                name="Placas de Vídeo RTX",
+                any_keywords=["rtx 4060", "rtx 4070"],
+                exclude_keywords=["notebook", "laptop"],
+                max_price=4200.0,
+            ),
+            FilterRule(
+                id="cpu_gamer",
+                name="Processadores Ryzen",
+                any_keywords=["ryzen 7 5700x3d"],
+                max_price=2800.0,
+            ),
+            FilterRule(
+                id="ssd_nvme",
+                name="SSD NVMe",
+                any_keywords=["ssd nvme"],
+                max_price=700.0,
+            ),
+            FilterRule(
+                id="ram_gamer",
+                name="Memória RAM",
+                any_keywords=["ddr5"],
+                max_price=650.0,
+                require_price=True,
+            ),
+            FilterRule(
+                id="monitor_gamer",
+                name="Monitor Gamer",
+                any_keywords=["monitor gamer", "180hz"],
+                max_price=1600.0,
+            ),
+            FilterRule(
+                id="outros_off",
+                name="Outros Desativada",
+                enabled=False,
+                any_keywords=["air fryer"],
+                max_price=450.0,
+            ),
+        ],
+    )
+
+
 def test_engine_fixture_deduplication_and_multi_rule_merge(tmp_path: Path):
-    cfg = load_config("config/targets.yaml")
+    cfg = _fixture_test_config()
     state_file = tmp_path / "seen.json"
     notifier = _MemoryNotifier()
 
@@ -181,7 +229,7 @@ def test_engine_fault_isolation_and_max_alerts_cap(tmp_path: Path, monkeypatch):
 
 
 def test_engine_does_not_mark_failed_alert_as_seen(tmp_path: Path):
-    cfg = load_config("config/targets.yaml")
+    cfg = _fixture_test_config()
     state_file = tmp_path / "seen.json"
     notifier = _MemoryNotifier(fail_offer_ids={"kabum:406001"})
 

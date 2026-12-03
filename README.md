@@ -5,9 +5,11 @@ Monitor de promoções leve e modular que roda automaticamente na nuvem via **Gi
 ## Principais Recursos
 
 - **Coleta híbrida leve (sem navegador pesado):**
-  - **KaBuM!** (API oficial de catálogo e busca — preço à vista, oferta relâmpago e estoque).
-  - **Promobit** (ofertas de Amazon, Pichau, Terabyte, Mercado Livre, Magalu, Shopee etc.).
-  - **Pelando** (recentes e buscas por palavra-chave).
+  - **KaBuM!** (API oficial de catálogo, busca e subcategorias de hardware: GPUs, CPUs, SSDs, RAM e Monitores).
+  - **MeuPC.net** (comparador de hardware com mediana de 90 dias e ofertas de múltiplas lojas).
+  - **Canais públicos de Hardware no Telegram (`t.me/s/`):** **Pichau Oficial**, **Terabyte Oficial**, **Placas de vídeo do Guiga**, **Quero Placa de Vídeo (Peperaio)**, **Peperaio Hardware**, **Bench Promos** e **Ofertas Adrenaline**.
+  - **Lojas diretas de Hardware:** **Patoloco** e **FGTEC**.
+  - **Promobit** e **Pelando** (recentes e buscas de GPU, Ryzen, SSD NVMe e Monitor Gamer).
   - Adaptadores genéricos para **RSS/Atom**, **JSON** (dot-path), **HTML** (seletores CSS) e **Fixture local**.
 - **Regras em arquivo separado (`config/targets.yaml`):** presets prontos para GPUs RTX/RX, CPUs Ryzen/Intel, SSD NVMe, Memória RAM e Monitores Gamer, mais um modelo pronto para outros produtos (ex.: Air Fryer, Fones, Kindle).
 - **Deduplicação persistente (`data/seen_offers.json`):** evita alertas repetidos, respeita janela de retenção (`retention_days`) e renotifica em quedas relevantes de preço (`price_drop_renotify_percent`).
