@@ -1,0 +1,82 @@
+name: Monitor de Promocoes
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Simular execução sem enviar alertas no Telegram nem gravar estado'
+        required: false
+        default: false
+        type: boolean
+      send_test_alert:
+        description: 'Enviar uma mensagem de teste no Telegram ao iniciar'
+        required: false
+        default: false
+        type: boolean
+      use_fixture:
+        description: 'Usar fixtures/sample_offers.json em vez das lojas reais'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promo-bot-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Run promo monitor
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          ARGS=("run" "--config" "config/targets.yaml" "--state" "data/seen_offers.json")
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=("--dry-run")
+          fi
+          if [ "${{ inputs.send_test_alert }}" = "true" ]; then
+            ARGS+=("--send-test")
+          fi
+          if [ "${{ inputs.use_fixture }}" = "true" ]; then
+            ARGS+=("--fixture" "fixtures/sample_offers.json")
+          fi
+          python -m promo_bot "${ARGS[@]}"
+
+      - name: Commit updated seen_offers.json
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          if git diff --quiet data/seen_offers.json; then
+            echo "Nenhuma atualização em data/seen_offers.json."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seen_offers.json
+          git commit -m "chore: update seen offers state [skip ci]"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
