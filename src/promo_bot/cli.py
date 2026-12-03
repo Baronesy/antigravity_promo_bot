@@ -108,22 +108,24 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "run":
         cfg = load_config(args.config)
+        needs_notifier = (not args.dry_run and not args.seed_baseline) or args.send_test
         notifier = None
-        if not args.dry_run and not args.seed_baseline:
+        if needs_notifier:
             if not token or not chat_id:
                 print(
                     "Credenciais do Telegram ausentes (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID). "
-                    "Use --dry-run ou configure via 'python -m promo_bot setup'."
+                    "Use --dry-run (sem --send-test) ou configure via 'python -m promo_bot setup'."
                 )
                 return 1
             notifier = TelegramNotifier(token, chat_id, timeout=cfg.settings.request_timeout_seconds)
             if args.send_test:
                 notifier.send_test_message()
+                print("Mensagem de teste enviada para o Telegram.")
 
         summary = run_cycle(
             config=cfg,
             state_path=args.state,
-            notifier=notifier,
+            notifier=notifier if (not args.dry_run and not args.seed_baseline) else None,
             dry_run=args.dry_run,
             seed_baseline=args.seed_baseline,
             fixture_override=args.fixture,

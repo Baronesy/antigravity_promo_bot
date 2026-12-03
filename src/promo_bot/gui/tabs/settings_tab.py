@@ -50,9 +50,10 @@ class SettingsTab(ctk.CTkFrame):
         ctk.CTkEntry(tg_card, textvariable=self.var_chat_id, placeholder_text="Ex.: 123456789").grid(
             row=2, column=1, sticky="ew", padx=6, pady=4
         )
-        ctk.CTkButton(
+        self.btn_detect_chat = ctk.CTkButton(
             tg_card, text="Detectar Chat ID", width=130, command=self._detect_chat_id
-        ).grid(row=2, column=2, padx=(0, 10), pady=4)
+        )
+        self.btn_detect_chat.grid(row=2, column=2, padx=(0, 10), pady=4)
 
         tg_btns = ctk.CTkFrame(tg_card, fg_color="transparent")
         tg_btns.grid(row=3, column=0, columnspan=3, sticky="ew", padx=10, pady=(6, 10))
@@ -166,19 +167,37 @@ class SettingsTab(ctk.CTkFrame):
         if not token:
             messagebox.showwarning("Token necessário", "Cole seu TELEGRAM_BOT_TOKEN primeiro, envie /start ao bot e tente novamente.")
             return
-        try:
-            chats = detect_telegram_chat_id(token)
-        except Exception as exc:
-            messagebox.showerror("Erro", str(exc))
-            return
-        if not chats:
-            messagebox.showinfo(
-                "Nenhuma mensagem",
-                "Envie /start para o seu bot no Telegram agora e clique em 'Detectar Chat ID' novamente.",
-            )
-            return
-        self.var_chat_id.set(chats[0]["chat_id"])
-        messagebox.showinfo("Chat ID detectado", f"Encontrado: {chats[0]['label']} ({chats[0]['chat_id']}). Clique em 'Salvar no .env'.")
+
+        self.btn_detect_chat.configure(state="disabled", text="Detectando...")
+
+        def worker() -> None:
+            try:
+                chats = detect_telegram_chat_id(token)
+                err = None
+            except Exception as exc:
+                chats = []
+                err = exc
+
+            def done() -> None:
+                self.btn_detect_chat.configure(state="normal", text="Detectar Chat ID")
+                if err is not None:
+                    messagebox.showerror("Erro", str(err))
+                    return
+                if not chats:
+                    messagebox.showinfo(
+                        "Nenhuma mensagem",
+                        "Envie /start para o seu bot no Telegram agora e clique em 'Detectar Chat ID' novamente.",
+                    )
+                    return
+                self.var_chat_id.set(chats[0]["chat_id"])
+                messagebox.showinfo(
+                    "Chat ID detectado",
+                    f"Encontrado: {chats[0]['label']} ({chats[0]['chat_id']}). Clique em 'Salvar no .env'.",
+                )
+
+            self.app.after(0, done)
+
+        self.app._run_in_bg(worker)
 
     def _save_bot_settings(self) -> None:
         try:

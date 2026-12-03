@@ -131,3 +131,63 @@ def test_cli_run_fixture_dry_run(tmp_path: Path, capsys):
     assert exit_code == 0
     out = capsys.readouterr().out
     assert "elegíveis" in out.lower() or "resumo" in out.lower()
+
+
+def test_cli_send_test_works_with_dry_run(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:ABC")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "999")
+    called = []
+    monkeypatch.setattr(
+        "promo_bot.cli.TelegramNotifier.send_test_message",
+        lambda self: called.append(True),
+    )
+
+    state_file = tmp_path / "seen.json"
+    exit_code = cli_main([
+        "run",
+        "--config", "config/targets.yaml",
+        "--state", str(state_file),
+        "--fixture", "fixtures/sample_offers.json",
+        "--dry-run",
+        "--send-test",
+    ])
+    assert exit_code == 0
+    assert called == [True]
+    # Dry-run não deve gravar ofertas no state_file
+    assert not state_file.exists()
+
+
+def test_pull_and_merge_restores_local_state_on_pull_failure(tmp_path: Path, monkeypatch):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "data").mkdir()
+    state_file = tmp_path / "data" / "seen_offers.json"
+    local_payload = {"version": 1, "items": {"local:keep": {"offer_id": "local:keep", "last_price": 123.0}}}
+    state_file.write_text(json.dumps(local_payload), encoding="utf-8")
+
+    def fake_run(args, cwd, timeout=30, stdin_text=None):
+        m = MagicMock()
+        if args[:2] == ["git", "rev-parse"]:
+            m.returncode, m.stdout, m.stderr = 0, "main", ""
+        elif args[:2] == ["git", "remote"]:
+            m.returncode, m.stdout, m.stderr = 0, "https://github.com/u/r.git", ""
+        elif args[:2] == ["git", "status"]:
+            m.returncode, m.stdout, m.stderr = 0, "", ""
+        elif args[:2] == ["gh", "auth"]:
+            m.returncode, m.stdout, m.stderr = 0, "", ""
+        elif args[:2] == ["git", "fetch"]:
+            m.returncode, m.stdout, m.stderr = 0, "", ""
+        elif args[:2] == ["git", "checkout"]:
+            # Simula sobrescrita pelo checkout antes da falha do pull
+            state_file.write_text('{"version": 1, "items": {}}', encoding="utf-8")
+            m.returncode, m.stdout, m.stderr = 0, "", ""
+        elif args[:2] == ["git", "pull"]:
+            m.returncode, m.stdout, m.stderr = 1, "", "fatal: network error"
+        else:
+            m.returncode, m.stdout, m.stderr = 0, "", ""
+        return m
+
+    monkeypatch.setattr("promo_bot.git_sync._run_cmd", fake_run)
+    res = pull_and_merge_state(tmp_path)
+    assert res.ok is False
+    restored = json.loads(state_file.read_text(encoding="utf-8"))
+    assert "local:keep" in restored["items"]

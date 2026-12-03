@@ -99,13 +99,20 @@ def pull_and_merge_state(
         return SyncActionResult(False, "Remote 'origin' ainda não configurado no GitHub.")
 
     state_file = root / state_rel_path
+    local_raw: str | None = state_file.read_text(encoding="utf-8") if state_file.exists() else None
     local_data: dict = {"version": 1, "items": {}}
-    if state_file.exists():
+    if local_raw:
         try:
-            local_data = json.loads(state_file.read_text(encoding="utf-8") or "{}") or {"version": 1, "items": {}}
+            local_data = json.loads(local_raw) or {"version": 1, "items": {}}
         except json.JSONDecodeError:
             local_data = {"version": 1, "items": {}}
 
+    def _restore_local() -> None:
+        if local_raw is not None:
+            state_file.parent.mkdir(parents=True, exist_ok=True)
+            state_file.write_text(local_raw, encoding="utf-8")
+
+    checked_out = False
     try:
         fetch_res = _run_cmd(["git", "fetch", "origin"], root, timeout=30)
         if fetch_res.returncode != 0:
@@ -113,11 +120,13 @@ def pull_and_merge_state(
 
         # Evita conflito em seen_offers.json restaurando temporariamente a cópia HEAD antes do pull --rebase
         _run_cmd(["git", "checkout", "--", state_rel_path], root, timeout=10)
+        checked_out = True
 
         branch = status.branch or "main"
         pull_res = _run_cmd(["git", "pull", "--rebase", "--autostash", "origin", branch], root, timeout=45)
         if pull_res.returncode != 0:
             _run_cmd(["git", "rebase", "--abort"], root, timeout=10)
+            _restore_local()
             return SyncActionResult(False, f"Falha no git pull: {pull_res.stderr.strip() or pull_res.stdout.strip()}")
 
         remote_data: dict = {"version": 1, "items": {}}
@@ -135,6 +144,8 @@ def pull_and_merge_state(
         count = len(store._items)
         return SyncActionResult(True, f"Histórico sincronizado com sucesso ({count} itens no total).")
     except Exception as exc:
+        if checked_out:
+            _restore_local()
         return SyncActionResult(False, f"Erro ao sincronizar histórico: {exc}")
 
 
