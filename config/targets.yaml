@@ -175,6 +175,31 @@ sources:
   enabled: false
   params:
     url: https://example.com/deals.xml
+- name: Grape Tec
+  type: telegram_channel
+  enabled: true
+  params:
+    channel: https://t.me/grape_tec
+- name: Iuri Indica
+  type: telegram_channel
+  enabled: true
+  params:
+    channel: https://t.me/iuriindica
+- name: HardTec
+  type: telegram_channel
+  enabled: true
+  params:
+    channel: https://t.me/HardTecPromocoes
+- name: TechSonar
+  type: telegram_channel
+  enabled: true
+  params:
+    channel: https://t.me/ofertaemtecnologia
+- name: Terabyte Ofertas
+  type: telegram_channel
+  enabled: true
+  params:
+    channel: https://t.me/terabyteshopoficial
 rules:
 - id: gpu_rtx_60
   name: NVIDIA RTX 60 Series
@@ -183,8 +208,6 @@ rules:
   any_keywords:
   - rtx 4060
   - rtx 5060
-  - rtx 5060ti
-  - rtx 5060 ti
   exclude_keywords:
   - notebook
   - laptop
@@ -319,5 +342,23 @@ rules:
   - cabo
   - suporte
   - riser
-  max_price: 5000.0
+  max_price: 4600.0
+  require_price: true
+- id: gpu_rtx_60ti
+  name: NVIDIA RTX 5060ti Series
+  category: PC Gaming Hardware
+  enabled: true
+  any_keywords:
+  - rtx 5060ti
+  - rtx 5060 ti
+  - rtx 5060 16gb
+  exclude_keywords:
+  - notebook
+  - laptop
+  - pc gamer
+  - computador
+  - cabo
+  - suporte
+  - riser
+  max_price: 3500.0
   require_price: true
