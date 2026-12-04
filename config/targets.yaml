@@ -176,17 +176,15 @@ sources:
   params:
     url: https://example.com/deals.xml
 rules:
-- id: gpu_rtx
-  name: NVIDIA RTX GPUs
+- id: gpu_rtx_60
+  name: NVIDIA RTX 60 Series
   category: PC Gaming Hardware
   enabled: true
   any_keywords:
-  - rtx 4070
-  - rtx 4080
+  - rtx 4060
   - rtx 5060
   - rtx 5060ti
   - rtx 5060 ti
-  - rtx 5070
   exclude_keywords:
   - notebook
   - laptop
@@ -303,4 +301,23 @@ rules:
   - papel
   - acessorio
   max_price: 450.0
+  require_price: true
+- id: gpu_rtx_70
+  name: NVIDIA RTX 70 Series
+  category: PC Gaming Hardware
+  enabled: true
+  any_keywords:
+  - rtx 4070
+  - rtx 5070
+  - rtx 5070ti
+  - rtx 5080
+  exclude_keywords:
+  - notebook
+  - laptop
+  - pc gamer
+  - computador
+  - cabo
+  - suporte
+  - riser
+  max_price: 5000.0
   require_price: true
