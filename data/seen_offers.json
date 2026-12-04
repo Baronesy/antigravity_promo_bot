@@ -39,6 +39,19 @@
       "title": "Placa de Vídeo GALAX NVIDIA GeForce RTX 5060 1-Click OC, 8GB, GDDR7, 128-Bits, Ray Tracing, DLSS 4 - 56NSN8MDDXBO",
       "url": "https://patoloco.com.br/placa-de-video-galax-nvidia-geforce-rtx-5060-1-click-oc-8gb-gddr7-128-bits-ray-tracing-dlss-4-56nsn8mddxbo"
     },
+    "promobit:3295424": {
+      "first_seen_at": "2026-12-04T21:23:01+00:00",
+      "last_notified_at": "2026-12-04T21:23:01+00:00",
+      "last_price": 2938.0,
+      "offer_id": "promobit:3295424",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "promobit_informatica",
+      "store": "Shopee",
+      "title": "Placa De Vídeo INNO3D RTX 5060 Twin X2 8GB GDDR7 Preta",
+      "url": "https://www.promobit.com.br/oferta/placa-de-video-inno3d-rtx-5060-twin-x2-8gb-gddr7-preta-3295424"
+    },
     "tg:guigapromos/38189": {
       "first_seen_at": "2026-12-03T23:57:26+00:00",
       "last_notified_at": "2026-12-03T23:57:26+00:00",
@@ -52,6 +65,19 @@
       "title": "Placa de Vídeo Zotac Gaming NVIDIA GeForce RTX 5060 Twin Edge OC, 8GB, GDDR7",
       "url": "https://www.terabyteshop.com.br/produto/43745/placa-de-video-zotac-gaming-nvidia-geforce-rtx-5060-twin-edge-oc-8gb-gddr7-dlss-ray-tracing-zt-b50600h-10a?p=714486"
     },
+    "tg:guigapromos/38204": {
+      "first_seen_at": "2026-12-04T21:23:00+00:00",
+      "last_notified_at": "2026-12-04T21:23:00+00:00",
+      "last_price": 2938.0,
+      "offer_id": "tg:guigapromos/38204",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_guigapromos",
+      "store": "Shopee",
+      "title": "Placa De Vídeo INNO3D RTX 5060 Twin X2 8GB GDDR7",
+      "url": "https://s.shopee.com.br/5pydl1Odot"
+    },
     "tg:ofertagpu/8523": {
       "first_seen_at": "2026-12-03T23:57:27+00:00",
       "last_notified_at": "2026-12-03T23:57:27+00:00",
@@ -64,6 +90,32 @@
       "store": "Quero Placa de Vídeo!!!",
       "title": "Placa de Vídeo NVIDIA GeForce MSI RTX 5060 8GB GDDR7 128BITS SHADOW 2X OC - 912-V537-037",
       "url": "https://s.shopee.com.br/7VIQZMt6mN"
+    },
+    "tg:ofertasadrenaline/61951": {
+      "first_seen_at": "2026-12-04T21:23:02+00:00",
+      "last_notified_at": "2026-12-04T21:23:02+00:00",
+      "last_price": 2938.48,
+      "offer_id": "tg:ofertasadrenaline/61951",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_adrenaline",
+      "store": "Ofertas Adrenaline",
+      "title": "Placa De Vídeo INNO3D RTX 5060 Twin X2 8GB",
+      "url": "https://s.shopee.com.br/60TgW0gHXL"
+    },
+    "tg:peperaiohardware/128022": {
+      "first_seen_at": "2026-12-04T21:23:01+00:00",
+      "last_notified_at": "2026-12-04T21:23:01+00:00",
+      "last_price": 2938.0,
+      "offer_id": "tg:peperaiohardware/128022",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_peperaiohardware",
+      "store": "PEPERAIO HARDWARE OFERTAS",
+      "title": "Placa De Vídeo INNO3D RTX 5060 Twin X2 8GB GDDR7 Preta",
+      "url": "https://s.shopee.com.br/1CTMIcA3P"
     }
   },
   "version": 1
