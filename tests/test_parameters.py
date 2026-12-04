@@ -1,9 +1,13 @@
 from pathlib import Path
 import pytest
+import requests
 
+from promo_bot.collectors.base import build_http_session
 from promo_bot.models import AppSettings
 from promo_bot.parameters_manager import (
     BotParameters,
+    DEFAULT_ACCEPT_LANGUAGE,
+    DEFAULT_USER_AGENT,
     apply_parameters_to_settings,
     load_parameters,
     minutes_to_cron,
@@ -106,3 +110,21 @@ def test_update_workflow_cron_and_apply_settings(tmp_path: Path):
     )
     assert settings.retention_days == 12
     assert settings.max_alerts_per_run == 9
+
+
+def test_http_session_headers_are_strings_not_slot_descriptors():
+    session = build_http_session()
+    assert isinstance(session.headers["User-Agent"], str)
+    assert isinstance(session.headers["Accept-Language"], str)
+    assert session.headers["User-Agent"] == DEFAULT_USER_AGENT
+    assert session.headers["Accept-Language"] == DEFAULT_ACCEPT_LANGUAGE
+    prepared = session.prepare_request(
+        requests.Request("POST", "https://api.telegram.org/botx/sendMessage", json={"text": "hi"})
+    )
+    assert isinstance(prepared.headers["User-Agent"], str)
+
+
+def test_normalized_empty_headers_fallback_to_strings():
+    norm = BotParameters(default_user_agent="", default_accept_language="").normalized()
+    assert isinstance(norm.default_user_agent, str) and norm.default_user_agent == DEFAULT_USER_AGENT
+    assert isinstance(norm.default_accept_language, str) and norm.default_accept_language == DEFAULT_ACCEPT_LANGUAGE

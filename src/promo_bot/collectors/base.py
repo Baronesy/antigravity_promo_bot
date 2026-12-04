@@ -8,10 +8,11 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from promo_bot.models import Offer, SourceConfig
-from promo_bot.parameters_manager import BotParameters
-
-DEFAULT_USER_AGENT = BotParameters.default_user_agent
-DEFAULT_ACCEPT_LANGUAGE = BotParameters.default_accept_language
+from promo_bot.parameters_manager import (
+    BotParameters,
+    DEFAULT_ACCEPT_LANGUAGE,
+    DEFAULT_USER_AGENT,
+)
 
 
 def build_http_session(

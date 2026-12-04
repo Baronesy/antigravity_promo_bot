@@ -16,6 +16,12 @@ _CRON_LINE_RE = re.compile(r"^(\s*-\s*cron:\s*)(['\"]).*?\2(\s*)$", re.MULTILINE
 _VALID_THEMES = {"dark", "light", "system"}
 _VALID_LOG_LEVELS = {"DEBUG", "INFO", "WARNING", "ERROR"}
 
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+)
+DEFAULT_ACCEPT_LANGUAGE = "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7"
+
 
 @dataclass(slots=True)
 class BotParameters:
@@ -43,11 +49,8 @@ class BotParameters:
     request_timeout_seconds: int = 15
     http_max_retries: int = 2
     http_retry_backoff_factor: float = 0.6
-    default_user_agent: str = (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-    )
-    default_accept_language: str = "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7"
+    default_user_agent: str = DEFAULT_USER_AGENT
+    default_accept_language: str = DEFAULT_ACCEPT_LANGUAGE
     kabum_default_page_size: int = 40
     kabum_include_unavailable: bool = False
 
@@ -86,10 +89,8 @@ class BotParameters:
             request_timeout_seconds=max(3, int(self.request_timeout_seconds)),
             http_max_retries=max(0, int(self.http_max_retries)),
             http_retry_backoff_factor=max(0.0, float(self.http_retry_backoff_factor)),
-            default_user_agent=(self.default_user_agent or "").strip()
-            or BotParameters.default_user_agent,
-            default_accept_language=(self.default_accept_language or "").strip()
-            or BotParameters.default_accept_language,
+            default_user_agent=(self.default_user_agent or "").strip() or DEFAULT_USER_AGENT,
+            default_accept_language=(self.default_accept_language or "").strip() or DEFAULT_ACCEPT_LANGUAGE,
             kabum_default_page_size=max(1, min(100, int(self.kabum_default_page_size))),
             kabum_include_unavailable=bool(self.kabum_include_unavailable),
             config_path=(self.config_path or "config/targets.yaml").strip() or "config/targets.yaml",
