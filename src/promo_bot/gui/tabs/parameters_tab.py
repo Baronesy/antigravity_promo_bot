@@ -1,15 +1,27 @@
-"""Parameters tab: edit all customizable settings from parameters.py and sync workflow schedule."""
+"""Parameters view: edit all customizable settings from parameters.py and sync workflow schedule."""
 
 from __future__ import annotations
 
 from tkinter import messagebox
 import customtkinter as ctk
 
+from promo_bot.gui.theme import (
+    ACCENT_CYAN,
+    BG_CARD_ALT,
+    NEUTRAL_BTN,
+    NEUTRAL_BTN_HOVER,
+    SUCCESS,
+    SUCCESS_HOVER,
+    TEXT_MUTED,
+    TEXT_PRIMARY,
+    make_card,
+    ui_font,
+)
 from promo_bot.parameters_manager import BotParameters, minutes_to_cron
 
 
 class ParametersTab(ctk.CTkFrame):
-    """Form-based editor for every customizable setting in parameters.py."""
+    """Card-based visual editor for every customizable setting in parameters.py."""
 
     def __init__(self, master, app) -> None:
         super().__init__(master, fg_color="transparent")
@@ -21,49 +33,63 @@ class ParametersTab(ctk.CTkFrame):
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
 
-        scroll = ctk.CTkScrollableFrame(self)
-        scroll.grid(row=0, column=0, sticky="nsew", padx=6, pady=6)
+        scroll = ctk.CTkScrollableFrame(self, fg_color="transparent")
+        scroll.grid(row=0, column=0, sticky="nsew")
         scroll.grid_columnconfigure(0, weight=1)
 
         # 1. Scheduling & Auto-Monitor
-        sched = ctk.CTkFrame(scroll)
-        sched.grid(row=0, column=0, sticky="ew", padx=4, pady=6)
+        sched = make_card(scroll, corner_radius=12)
+        sched.grid(row=0, column=0, sticky="ew", pady=(0, 10))
         sched.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(sched, text="1. Scheduling & GUI Auto-Monitor", font=ctk.CTkFont(size=14, weight="bold")).grid(
-            row=0, column=0, columnspan=2, sticky="w", padx=10, pady=(8, 6)
+        ctk.CTkLabel(sched, text="1. Scheduling & GUI Auto-Monitor", font=ui_font(14, "bold"), text_color=TEXT_PRIMARY).grid(
+            row=0, column=0, columnspan=2, sticky="w", padx=14, pady=(12, 6)
         )
 
         self.var_interval = ctk.StringVar()
         self.var_custom_cron = ctk.StringVar()
-        self.var_cron_preview = ctk.StringVar(value="Effective GitHub Actions cron: */30 * * * *")
+        self.var_cron_preview = ctk.StringVar(value="Effective GitHub Actions cron (UTC): */30 * * * *")
         self.var_auto_run_gui = ctk.BooleanVar(value=False)
 
         self.var_interval.trace_add("write", lambda *_: self._update_cron_preview())
         self.var_custom_cron.trace_add("write", lambda *_: self._update_cron_preview())
 
-        ctk.CTkLabel(sched, text="Search interval (minutes, min 5):").grid(row=1, column=0, sticky="w", padx=10, pady=4)
-        ctk.CTkEntry(sched, textvariable=self.var_interval, width=140).grid(row=1, column=1, sticky="w", padx=10, pady=4)
-
-        ctk.CTkLabel(sched, text="Custom UTC cron (optional 5-field):").grid(row=2, column=0, sticky="w", padx=10, pady=4)
-        ctk.CTkEntry(sched, textvariable=self.var_custom_cron, placeholder_text="Leave empty to derive from minutes").grid(
-            row=2, column=1, sticky="ew", padx=10, pady=4
+        ctk.CTkLabel(sched, text="Search interval (minutes, min 5)", font=ui_font(12), text_color=TEXT_MUTED).grid(
+            row=1, column=0, sticky="w", padx=14, pady=4
+        )
+        ctk.CTkEntry(sched, textvariable=self.var_interval, width=140, height=32).grid(
+            row=1, column=1, sticky="w", padx=14, pady=4
         )
 
-        ctk.CTkLabel(sched, textvariable=self.var_cron_preview, text_color="#64b5f6").grid(
-            row=3, column=0, columnspan=2, sticky="w", padx=10, pady=(2, 4)
+        ctk.CTkLabel(sched, text="Custom UTC cron (optional 5-field)", font=ui_font(12), text_color=TEXT_MUTED).grid(
+            row=2, column=0, sticky="w", padx=14, pady=4
         )
+        ctk.CTkEntry(
+            sched, textvariable=self.var_custom_cron, placeholder_text="Leave empty to derive from minutes", height=32
+        ).grid(row=2, column=1, sticky="ew", padx=14, pady=4)
+
+        cron_pill = ctk.CTkFrame(sched, fg_color=BG_CARD_ALT, corner_radius=8)
+        cron_pill.grid(row=3, column=0, columnspan=2, sticky="ew", padx=14, pady=(6, 4))
+        ctk.CTkLabel(
+            cron_pill,
+            textvariable=self.var_cron_preview,
+            font=ui_font(12, "bold"),
+            text_color=ACCENT_CYAN,
+        ).pack(anchor="w", padx=10, pady=6)
+
         ctk.CTkSwitch(
             sched,
-            text="Start Auto-Monitor automatically when GUI opens",
+            text="Start Auto-Monitor automatically when desktop GUI opens",
             variable=self.var_auto_run_gui,
-        ).grid(row=4, column=0, columnspan=2, sticky="w", padx=10, pady=(4, 10))
+            font=ui_font(12),
+            progress_color=SUCCESS,
+        ).grid(row=4, column=0, columnspan=2, sticky="w", padx=14, pady=(4, 12))
 
         # 2. Deduplication & Alert Limits
-        dedup = ctk.CTkFrame(scroll)
-        dedup.grid(row=1, column=0, sticky="ew", padx=4, pady=6)
+        dedup = make_card(scroll, corner_radius=12)
+        dedup.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         dedup.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(dedup, text="2. Deduplication & Alert Limits", font=ctk.CTkFont(size=14, weight="bold")).grid(
-            row=0, column=0, columnspan=2, sticky="w", padx=10, pady=(8, 6)
+        ctk.CTkLabel(dedup, text="2. Deduplication & Alert Limits", font=ui_font(14, "bold"), text_color=TEXT_PRIMARY).grid(
+            row=0, column=0, columnspan=2, sticky="w", padx=14, pady=(12, 6)
         )
 
         self.var_retention = ctk.StringVar()
@@ -74,28 +100,34 @@ class ParametersTab(ctk.CTkFrame):
 
         for row_i, (label, var) in enumerate(
             [
-                ("Retention window before re-alerting (days):", self.var_retention),
-                ("Prune history entries older than (days):", self.var_prune_days),
-                ("Re-notify on price drop >= (%):", self.var_price_drop),
-                ("Max alerts per run:", self.var_max_alerts),
+                ("Retention window before re-alerting (days)", self.var_retention),
+                ("Prune history entries older than (days)", self.var_prune_days),
+                ("Re-notify on price drop >= (%)", self.var_price_drop),
+                ("Max alerts per run", self.var_max_alerts),
             ],
             start=1,
         ):
-            ctk.CTkLabel(dedup, text=label).grid(row=row_i, column=0, sticky="w", padx=10, pady=4)
-            ctk.CTkEntry(dedup, textvariable=var, width=140).grid(row=row_i, column=1, sticky="w", padx=10, pady=4)
+            ctk.CTkLabel(dedup, text=label, font=ui_font(12), text_color=TEXT_MUTED).grid(
+                row=row_i, column=0, sticky="w", padx=14, pady=4
+            )
+            ctk.CTkEntry(dedup, textvariable=var, width=140, height=32).grid(
+                row=row_i, column=1, sticky="w", padx=14, pady=4
+            )
 
         ctk.CTkSwitch(
             dedup,
             text="Send Telegram notice when overflow deals are queued",
             variable=self.var_overflow_notice,
-        ).grid(row=5, column=0, columnspan=2, sticky="w", padx=10, pady=(4, 10))
+            font=ui_font(12),
+            progress_color=SUCCESS,
+        ).grid(row=5, column=0, columnspan=2, sticky="w", padx=14, pady=(6, 12))
 
         # 3. Telegram Delivery
-        tg = ctk.CTkFrame(scroll)
-        tg.grid(row=2, column=0, sticky="ew", padx=4, pady=6)
+        tg = make_card(scroll, corner_radius=12)
+        tg.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         tg.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(tg, text="3. Telegram Delivery", font=ctk.CTkFont(size=14, weight="bold")).grid(
-            row=0, column=0, columnspan=2, sticky="w", padx=10, pady=(8, 6)
+        ctk.CTkLabel(tg, text="3. Telegram Delivery", font=ui_font(14, "bold"), text_color=TEXT_PRIMARY).grid(
+            row=0, column=0, columnspan=2, sticky="w", padx=14, pady=(12, 6)
         )
 
         self.var_tg_channel = ctk.StringVar()
@@ -105,27 +137,33 @@ class ParametersTab(ctk.CTkFrame):
 
         for row_i, (label, var) in enumerate(
             [
-                ("Notification channel:", self.var_tg_channel),
-                ("Min delay between messages (seconds):", self.var_tg_interval),
-                ("Max wait on HTTP 429 retry (seconds):", self.var_tg_retry_wait),
+                ("Notification channel", self.var_tg_channel),
+                ("Min delay between messages (seconds)", self.var_tg_interval),
+                ("Max wait on HTTP 429 retry (seconds)", self.var_tg_retry_wait),
             ],
             start=1,
         ):
-            ctk.CTkLabel(tg, text=label).grid(row=row_i, column=0, sticky="w", padx=10, pady=4)
-            ctk.CTkEntry(tg, textvariable=var, width=160).grid(row=row_i, column=1, sticky="w", padx=10, pady=4)
+            ctk.CTkLabel(tg, text=label, font=ui_font(12), text_color=TEXT_MUTED).grid(
+                row=row_i, column=0, sticky="w", padx=14, pady=4
+            )
+            ctk.CTkEntry(tg, textvariable=var, width=160, height=32).grid(
+                row=row_i, column=1, sticky="w", padx=14, pady=4
+            )
 
         ctk.CTkSwitch(
             tg,
             text="Disable link web page preview in Telegram messages",
             variable=self.var_tg_no_preview,
-        ).grid(row=4, column=0, columnspan=2, sticky="w", padx=10, pady=(4, 10))
+            font=ui_font(12),
+            progress_color=SUCCESS,
+        ).grid(row=4, column=0, columnspan=2, sticky="w", padx=14, pady=(6, 12))
 
         # 4. HTTP & Collector Defaults
-        http_card = ctk.CTkFrame(scroll)
-        http_card.grid(row=3, column=0, sticky="ew", padx=4, pady=6)
+        http_card = make_card(scroll, corner_radius=12)
+        http_card.grid(row=3, column=0, sticky="ew", pady=(0, 10))
         http_card.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(http_card, text="4. HTTP & Collector Defaults", font=ctk.CTkFont(size=14, weight="bold")).grid(
-            row=0, column=0, columnspan=2, sticky="w", padx=10, pady=(8, 6)
+        ctk.CTkLabel(http_card, text="4. HTTP & Collector Defaults", font=ui_font(14, "bold"), text_color=TEXT_PRIMARY).grid(
+            row=0, column=0, columnspan=2, sticky="w", padx=14, pady=(12, 6)
         )
 
         self.var_timeout = ctk.StringVar()
@@ -138,33 +176,41 @@ class ParametersTab(ctk.CTkFrame):
 
         for row_i, (label, var, wide) in enumerate(
             [
-                ("Request timeout (seconds):", self.var_timeout, False),
-                ("HTTP transient max retries:", self.var_retries, False),
-                ("HTTP retry backoff factor:", self.var_backoff, False),
-                ("KaBuM default page size (1-100):", self.var_kabum_page, False),
-                ("Default User-Agent:", self.var_user_agent, True),
-                ("Default Accept-Language:", self.var_accept_lang, True),
+                ("Request timeout (seconds)", self.var_timeout, False),
+                ("HTTP transient max retries", self.var_retries, False),
+                ("HTTP retry backoff factor", self.var_backoff, False),
+                ("KaBuM default page size (1-100)", self.var_kabum_page, False),
+                ("Default User-Agent", self.var_user_agent, True),
+                ("Default Accept-Language", self.var_accept_lang, True),
             ],
             start=1,
         ):
-            ctk.CTkLabel(http_card, text=label).grid(row=row_i, column=0, sticky="w", padx=10, pady=4)
+            ctk.CTkLabel(http_card, text=label, font=ui_font(12), text_color=TEXT_MUTED).grid(
+                row=row_i, column=0, sticky="w", padx=14, pady=4
+            )
             if wide:
-                ctk.CTkEntry(http_card, textvariable=var).grid(row=row_i, column=1, sticky="ew", padx=10, pady=4)
+                ctk.CTkEntry(http_card, textvariable=var, height=32).grid(
+                    row=row_i, column=1, sticky="ew", padx=14, pady=4
+                )
             else:
-                ctk.CTkEntry(http_card, textvariable=var, width=140).grid(row=row_i, column=1, sticky="w", padx=10, pady=4)
+                ctk.CTkEntry(http_card, textvariable=var, width=140, height=32).grid(
+                    row=row_i, column=1, sticky="w", padx=14, pady=4
+                )
 
         ctk.CTkSwitch(
             http_card,
             text="Include out-of-stock KaBuM items by default",
             variable=self.var_kabum_unavail,
-        ).grid(row=7, column=0, columnspan=2, sticky="w", padx=10, pady=(4, 10))
+            font=ui_font(12),
+            progress_color=SUCCESS,
+        ).grid(row=7, column=0, columnspan=2, sticky="w", padx=14, pady=(6, 12))
 
         # 5. Paths, Logging & GUI
-        app_card = ctk.CTkFrame(scroll)
-        app_card.grid(row=4, column=0, sticky="ew", padx=4, pady=6)
+        app_card = make_card(scroll, corner_radius=12)
+        app_card.grid(row=4, column=0, sticky="ew", pady=(0, 6))
         app_card.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(app_card, text="5. Paths, Logging & Appearance", font=ctk.CTkFont(size=14, weight="bold")).grid(
-            row=0, column=0, columnspan=2, sticky="w", padx=10, pady=(8, 6)
+        ctk.CTkLabel(app_card, text="5. Paths, Logging & Appearance", font=ui_font(14, "bold"), text_color=TEXT_PRIMARY).grid(
+            row=0, column=0, columnspan=2, sticky="w", padx=14, pady=(12, 6)
         )
 
         self.var_log_level = ctk.StringVar(value="INFO")
@@ -175,48 +221,66 @@ class ParametersTab(ctk.CTkFrame):
         self.var_state_path = ctk.StringVar()
         self.var_fixture_path = ctk.StringVar()
 
-        ctk.CTkLabel(app_card, text="Log level:").grid(row=1, column=0, sticky="w", padx=10, pady=4)
-        ctk.CTkOptionMenu(app_card, variable=self.var_log_level, values=["DEBUG", "INFO", "WARNING", "ERROR"]).grid(
-            row=1, column=1, sticky="w", padx=10, pady=4
+        ctk.CTkLabel(app_card, text="Log level", font=ui_font(12), text_color=TEXT_MUTED).grid(
+            row=1, column=0, sticky="w", padx=14, pady=4
+        )
+        ctk.CTkOptionMenu(app_card, variable=self.var_log_level, values=["DEBUG", "INFO", "WARNING", "ERROR"], height=32).grid(
+            row=1, column=1, sticky="w", padx=14, pady=4
         )
 
-        ctk.CTkLabel(app_card, text="GUI theme:").grid(row=2, column=0, sticky="w", padx=10, pady=4)
-        ctk.CTkOptionMenu(app_card, variable=self.var_theme, values=["dark", "light", "system"]).grid(
-            row=2, column=1, sticky="w", padx=10, pady=4
+        ctk.CTkLabel(app_card, text="GUI theme", font=ui_font(12), text_color=TEXT_MUTED).grid(
+            row=2, column=0, sticky="w", padx=14, pady=4
+        )
+        ctk.CTkOptionMenu(app_card, variable=self.var_theme, values=["dark", "light", "system"], height=32).grid(
+            row=2, column=1, sticky="w", padx=14, pady=4
         )
 
         for row_i, (label, var, wide) in enumerate(
             [
-                ("Window width (px):", self.var_win_w, False),
-                ("Window height (px):", self.var_win_h, False),
-                ("Targets config path:", self.var_cfg_path, True),
-                ("Seen offers state path:", self.var_state_path, True),
-                ("Sample fixture path:", self.var_fixture_path, True),
+                ("Window width (px)", self.var_win_w, False),
+                ("Window height (px)", self.var_win_h, False),
+                ("Targets config path", self.var_cfg_path, True),
+                ("Seen offers state path", self.var_state_path, True),
+                ("Sample fixture path", self.var_fixture_path, True),
             ],
             start=3,
         ):
-            ctk.CTkLabel(app_card, text=label).grid(row=row_i, column=0, sticky="w", padx=10, pady=4)
+            ctk.CTkLabel(app_card, text=label, font=ui_font(12), text_color=TEXT_MUTED).grid(
+                row=row_i, column=0, sticky="w", padx=14, pady=4
+            )
             if wide:
-                ctk.CTkEntry(app_card, textvariable=var).grid(row=row_i, column=1, sticky="ew", padx=10, pady=4)
+                ctk.CTkEntry(app_card, textvariable=var, height=32).grid(
+                    row=row_i, column=1, sticky="ew", padx=14, pady=4
+                )
             else:
-                ctk.CTkEntry(app_card, textvariable=var, width=140).grid(row=row_i, column=1, sticky="w", padx=10, pady=4)
+                ctk.CTkEntry(app_card, textvariable=var, width=140, height=32).grid(
+                    row=row_i, column=1, sticky="w", padx=14, pady=4
+                )
+        ctk.CTkFrame(app_card, height=8, fg_color="transparent").grid(row=8, column=0)
 
-        # Bottom action bar
+        # Sticky bottom action bar
         actions = ctk.CTkFrame(self, fg_color="transparent")
-        actions.grid(row=1, column=0, sticky="ew", padx=6, pady=(2, 8))
+        actions.grid(row=1, column=0, sticky="ew", pady=(8, 0))
         ctk.CTkButton(
             actions,
             text="💾 Save Parameters & Sync Workflow",
-            fg_color="#2e7d32",
-            hover_color="#1b5e20",
+            height=36,
+            corner_radius=8,
+            font=ui_font(13, "bold"),
+            fg_color=SUCCESS,
+            hover_color=SUCCESS_HOVER,
             command=self._save,
-        ).pack(side="left", padx=6)
+        ).pack(side="left", padx=(0, 8))
         ctk.CTkButton(
             actions,
             text="↺ Reset to Defaults",
-            fg_color="#546e7a",
+            height=36,
+            corner_radius=8,
+            font=ui_font(12),
+            fg_color=NEUTRAL_BTN,
+            hover_color=NEUTRAL_BTN_HOVER,
             command=self._reset_defaults,
-        ).pack(side="left", padx=6)
+        ).pack(side="left")
 
     def _update_cron_preview(self) -> None:
         try:
@@ -260,6 +324,7 @@ class ParametersTab(ctk.CTkFrame):
 
     def _reset_defaults(self) -> None:
         self._populate(BotParameters())
+        self.app.show_toast("Loaded defaults into form (click Save to apply).", kind="info")
 
     def _save(self) -> None:
         try:
@@ -300,7 +365,7 @@ class ParametersTab(ctk.CTkFrame):
 
         self.app.save_parameters_and_apply(new_params)
         self.refresh_values()
-        messagebox.showinfo(
-            "Parameters Saved",
-            f"Saved to parameters.py and synced GitHub Actions schedule ({cron_expr}).",
+        self.app.show_toast(
+            f"Parameters saved and workflow cron updated to '{cron_expr}'.",
+            kind="success",
         )

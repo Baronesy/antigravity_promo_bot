@@ -1,6 +1,14 @@
-# Promo Monitor Bot (Python + Telegram + Desktop GUI + GitHub Actions)
+<p align="center">
+  <img src="assets/antigravity_logo.png" alt="Antigravity Promo Bot" width="128" />
+</p>
 
-A lightweight, fault-isolated deal monitoring bot designed to run automatically in the cloud via **GitHub Actions** (without keeping your PC powered on) or locally through a **CustomTkinter desktop GUI**. Pre-configured for **Brazilian PC Gaming Hardware** deals (GPUs, CPUs, NVMe SSDs, DDR4/DDR5 RAM, and high-refresh Monitors), while supporting **any product category** via custom YAML rules.
+<h1 align="center">Antigravity Promo Bot</h1>
+
+<p align="center">
+  <strong>Python • Telegram Alerts • Modern CustomTkinter Desktop GUI • GitHub Actions 24/7</strong>
+</p>
+
+A lightweight, fault-isolated deal monitoring bot designed to run automatically in the cloud via **GitHub Actions** (without keeping your PC powered on) or locally through a modern **sidebar-driven CustomTkinter desktop GUI**. Pre-configured for **Brazilian PC Gaming Hardware** deals (GPUs, CPUs, NVMe SSDs, DDR4/DDR5 RAM, and high-refresh Monitors), while supporting **any product category** via custom YAML rules.
 
 ---
 
@@ -18,8 +26,8 @@ A lightweight, fault-isolated deal monitoring bot designed to run automatically 
   - Saving in the GUI automatically updates `.github/workflows/monitor.yml` cron timing and `config/targets.yaml` defaults.
 - **Smart Deduplication (`data/seen_offers.json`):**
   - Prevents duplicate alerts within the retention window (`RETENTION_DAYS`), re-notifies automatically on significant price drops (`PRICE_DROP_RENOTIFY_PERCENT`), and prunes stale entries (`HISTORY_PRUNE_DAYS`).
-- **Desktop Control Panel (`CustomTkinter`):**
-  - 6 tabs: **Dashboard** (live run, dry-run, fixture test, **Auto-Monitor** timer, live logs), **Rules**, **Sources** (with per-source live test), **History**, **Parameters**, and **Settings** (local `.env` setup, one-click Chat ID detection, and Git/GitHub sync buttons).
+- **Modern Desktop Control Panel (`CustomTkinter` + `Pillow`):**
+  - Sidebar-driven interface with custom **Antigravity Promo Bot** emblem and Windows taskbar icon, dark/light theme switcher, live activity progress bar, non-intrusive toast notifications, and 6 dedicated views: **Dashboard** (live run, dry-run, fixture test, **Auto-Monitor** timer, deal cards, live console), **Rules** (quick-enable toggles + grouped editor), **Sources** (smart type-specific fields + live per-source test), **History**, **Parameters**, and **Settings** (3-step Telegram onboarding, one-click Chat ID detection, and Git/GitHub sync).
 - **Security & Fault Isolation:**
   - `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are never hardcoded or committed (`.env` is gitignored; cloud runs use GitHub Secrets) and are automatically scrubbed (`[REDACTED]`) from all logs and HTTP error tracebacks.
   - Every source and every alert delivery runs inside an isolated `try/except` block so one failing store never breaks the cycle.
