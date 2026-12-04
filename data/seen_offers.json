@@ -13,6 +13,19 @@
       "title": "Placa de Vídeo INNO3D GeForce RTX 5060 TWIN X2 8GB GDDR7 - N50602-08D7-195071N",
       "url": "https://www.fgtec.com.br/hardware/placa-de-video/placa-de-video-inno3d-geforce-rtx-5060-twin-x2-8gb-gddr7-n50602-08d7-195071n"
     },
+    "fgtec_placas_de_video:cae8352c8e00aac9": {
+      "first_seen_at": "2026-12-04T12:55:58+00:00",
+      "last_notified_at": "2026-12-04T12:55:58+00:00",
+      "last_price": 2799.99,
+      "offer_id": "fgtec_placas_de_video:cae8352c8e00aac9",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "fgtec_placas_de_video",
+      "store": "FGTEC",
+      "title": "Placa de Vídeo Peladn GeForce RTX 4060 8GB GDDR6 128BITS - LOONGSCALE - RTX4060-8GD6",
+      "url": "https://www.fgtec.com.br/hardware/placa-de-video/placa-de-video-peladn-geforce-rtx-4060-8gb-gddr6-128bits-loongscale-rtx4060-8gd6"
+    },
     "patoloco_placas_de_video:eec6675aa584eac0": {
       "first_seen_at": "2026-12-03T23:57:24+00:00",
       "last_notified_at": "2026-12-03T23:57:24+00:00",
