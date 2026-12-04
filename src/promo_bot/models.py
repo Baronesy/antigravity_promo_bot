@@ -1,4 +1,4 @@
-"""Modelos de dados centrais do Bot Monitor de Promoções."""
+"""Core data models for Promo Monitor Bot."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 
 @dataclass(slots=True)
 class Offer:
-    """Representa uma oferta coletada e normalizada de uma fonte."""
+    """Normalized deal offer collected from a source."""
 
     offer_id: str
     source_name: str
@@ -25,7 +25,7 @@ class Offer:
 
 @dataclass(slots=True)
 class SourceConfig:
-    """Configuração de uma fonte de coleta de ofertas."""
+    """Configuration for a deal collector source."""
 
     name: str
     type: str
@@ -35,11 +35,11 @@ class SourceConfig:
 
 @dataclass(slots=True)
 class FilterRule:
-    """Regra de filtragem para selecionar ofertas elegíveis."""
+    """Filtering rule used to select eligible deals."""
 
     id: str
     name: str
-    category: str = "Geral"
+    category: str = "General"
     enabled: bool = True
     sources: list[str] = field(default_factory=list)
     any_keywords: list[str] = field(default_factory=list)
@@ -53,7 +53,7 @@ class FilterRule:
 
 @dataclass(slots=True)
 class AppSettings:
-    """Configurações globais de execução e retenção."""
+    """Global runtime and retention settings."""
 
     retention_days: int = 7
     price_drop_renotify_percent: float = 5.0
@@ -64,7 +64,7 @@ class AppSettings:
 
 @dataclass(slots=True)
 class AppConfig:
-    """Configuração completa carregada de targets.yaml."""
+    """Complete configuration loaded from targets.yaml."""
 
     settings: AppSettings
     sources: list[SourceConfig]
@@ -73,7 +73,7 @@ class AppConfig:
 
 @dataclass(slots=True)
 class MatchedOffer:
-    """Oferta elegível que casou com uma ou mais regras."""
+    """Eligible offer matched by one or more active rules."""
 
     offer: Offer
     matched_rules: list[str]
@@ -83,7 +83,7 @@ class MatchedOffer:
 
 @dataclass(slots=True)
 class SourceResult:
-    """Resultado isolado da coleta de uma única fonte."""
+    """Isolated collection result for a single source."""
 
     source_name: str
     source_type: str
@@ -95,7 +95,7 @@ class SourceResult:
 
 @dataclass(slots=True)
 class RunSummary:
-    """Resumo consolidado de um ciclo completo de execução."""
+    """Aggregated summary for one complete monitoring cycle."""
 
     started_at: str
     finished_at: str

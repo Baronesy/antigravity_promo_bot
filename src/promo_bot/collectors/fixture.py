@@ -1,4 +1,4 @@
-"""Coletor de fixture JSON local para testes e simulações determinísticas."""
+"""Local JSON fixture collector for deterministic testing and offline dry-runs."""
 
 from __future__ import annotations
 
@@ -11,22 +11,22 @@ from promo_bot.normalize import finalize_offer, make_stable_offer_id, parse_brl_
 
 
 class FixtureCollector(BaseCollector):
-    """Lê ofertas simuladas de um arquivo JSON local."""
+    """Loads simulated offers from a local JSON file."""
 
     def collect(self, source: SourceConfig, timeout: int = 15) -> list[Offer]:
         raw_path = str((source.params or {}).get("path") or "").strip()
         if not raw_path:
-            raise ValueError(f"Fonte '{source.name}' (fixture) requer parâmetro 'path'.")
+            raise ValueError(f"Source '{source.name}' (fixture) requires 'path'.")
 
         path = Path(raw_path)
         if not path.exists():
-            raise FileNotFoundError(f"Fixture não encontrado: {path}")
+            raise FileNotFoundError(f"Fixture file not found: {path}")
 
         data = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             data = data.get("offers") or []
         if not isinstance(data, list):
-            raise ValueError(f"Fixture inválido (esperada lista): {path}")
+            raise ValueError(f"Invalid fixture format (expected JSON list): {path}")
 
         offers: list[Offer] = []
         for item in data:

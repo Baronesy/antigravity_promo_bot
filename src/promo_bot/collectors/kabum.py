@@ -1,4 +1,4 @@
-"""Coletor para a API oficial de catálogo/busca da KaBuM!."""
+"""Collector for KaBuM!'s official public catalog and search JSON API."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from promo_bot.normalize import finalize_offer, make_stable_offer_id, parse_brl_
 
 
 class KabumCollector(BaseCollector):
-    """Coleta ofertas via API JSON pública do catálogo da KaBuM!."""
+    """Collects deals from KaBuM! catalog v2 API endpoints."""
 
     CATEGORY_URL = "https://servicespub.prod.api.aws.grupokabum.com.br/catalog/v2/products-by-category/{category}"
     SEARCH_URL = "https://servicespub.prod.api.aws.grupokabum.com.br/catalog/v2/products"
@@ -18,14 +18,16 @@ class KabumCollector(BaseCollector):
     def collect(self, source: SourceConfig, timeout: int = 15) -> list[Offer]:
         params = source.params or {}
         mode = str(params.get("mode", "category")).strip().lower()
-        page_size = int(params.get("page_size", 40))
+        page_size = int(params.get("page_size", self._parameters.kabum_default_page_size))
         sort = str(params.get("sort", "most_searched")).strip()
-        include_unavailable = bool(params.get("include_unavailable", False))
+        include_unavailable = bool(
+            params.get("include_unavailable", self._parameters.kabum_include_unavailable)
+        )
 
         if mode == "search":
             query = str(params.get("query", "")).strip()
             if not query:
-                raise ValueError(f"Fonte '{source.name}' (kabum search) requer parâmetro 'query'.")
+                raise ValueError(f"Source '{source.name}' (kabum search) requires 'query'.")
             url = (
                 f"{self.SEARCH_URL}?query={quote_plus(query)}"
                 f"&page_number=1&page_size={page_size}&sort={quote_plus(sort)}"
@@ -75,7 +77,11 @@ class KabumCollector(BaseCollector):
                 ref_price = base_price or old_price
             else:
                 price = discounted_price or base_price
-                ref_price = base_price if (discounted_price and base_price and base_price > discounted_price) else old_price
+                ref_price = (
+                    base_price
+                    if (discounted_price and base_price and base_price > discounted_price)
+                    else old_price
+                )
 
             offers.append(
                 finalize_offer(

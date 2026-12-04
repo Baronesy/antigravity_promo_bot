@@ -1,4 +1,4 @@
-"""Coletor genérico de páginas HTML usando seletores CSS configuráveis."""
+"""Generic HTML page collector using configurable CSS selectors."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from promo_bot.normalize import finalize_offer, make_stable_offer_id, normalize_
 
 
 class GenericHtmlCollector(BaseCollector):
-    """Coleta ofertas de páginas HTML leves via CSS selectors."""
+    """Collects deals from lightweight HTML pages via CSS selectors."""
 
     def collect(self, source: SourceConfig, timeout: int = 15) -> list[Offer]:
         params = source.params or {}
@@ -32,7 +32,7 @@ class GenericHtmlCollector(BaseCollector):
 
         if not url or not item_sel or not title_sel:
             raise ValueError(
-                f"Fonte '{source.name}' (html) requer 'url', 'item_selector' e 'title_selector'."
+                f"Source '{source.name}' (html) requires 'url', 'item_selector', and 'title_selector'."
             )
 
         resp = self.get_session().get(url, timeout=timeout)

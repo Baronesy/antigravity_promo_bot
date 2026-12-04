@@ -1,4 +1,4 @@
-"""Orquestrador do ciclo completo de coleta, filtragem, deduplicação e alerta."""
+"""Orchestrates one complete monitoring cycle: collect, filter, deduplicate, and notify."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from promo_bot.filtering import match_offer_rules
 from promo_bot.models import AppConfig, MatchedOffer, Offer, RunSummary, SourceConfig, SourceResult
 from promo_bot.normalize import utc_now_iso
 from promo_bot.notifiers.base import BaseNotifier
+from promo_bot.parameters_manager import BotParameters
 from promo_bot.state import SeenOffersStore
 
 logger = logging.getLogger("promo_bot.engine")
@@ -30,7 +31,7 @@ def _offer_priority_key(matched: MatchedOffer) -> tuple:
 
 
 def _dedupe_collected(offers: list[Offer]) -> list[Offer]:
-    """Deduplica ofertas com mesmo offer_id dentro de um mesmo ciclo mantendo o menor preço."""
+    """Deduplicates offers sharing an offer_id within a single cycle, keeping the lowest price."""
     by_id: dict[str, Offer] = {}
     for offer in offers:
         existing = by_id.get(offer.offer_id)
@@ -52,9 +53,11 @@ def run_cycle(
     seed_baseline: bool = False,
     fixture_override: str | Path | None = None,
     limit_override: int | None = None,
+    parameters: BotParameters | None = None,
     on_progress: Callable[[str], None] | None = None,
 ) -> RunSummary:
-    """Executa um ciclo completo de monitoramento com isolamento de falhas."""
+    """Runs a full monitoring cycle with per-source and per-alert fault isolation."""
+    params = parameters or BotParameters()
     started_at = utc_now_iso()
     state_file = Path(state_path)
     store = SeenOffersStore(state_file)
@@ -63,7 +66,7 @@ def run_cycle(
     if fixture_override is not None:
         sources_to_run = [
             SourceConfig(
-                name="fixture_local",
+                name="local_fixture",
                 type="fixture",
                 enabled=True,
                 params={"path": str(fixture_override)},
@@ -77,9 +80,9 @@ def run_cycle(
 
     for src in sources_to_run:
         t0 = time.monotonic()
-        _emit(on_progress, f"Coletando fonte '{src.name}' ({src.type})...")
+        _emit(on_progress, f"Collecting source '{src.name}' ({src.type})...")
         try:
-            collector = get_collector(src.type)
+            collector = get_collector(src.type, parameters=params)
             items = collector.collect(src, timeout=config.settings.request_timeout_seconds)
             elapsed_ms = int((time.monotonic() - t0) * 1000)
             source_results.append(
@@ -92,7 +95,7 @@ def run_cycle(
                 )
             )
             collected.extend(items)
-            logger.info("Fonte '%s' (%s): %d itens (%d ms)", src.name, src.type, len(items), elapsed_ms)
+            logger.info("Source '%s' (%s): %d items (%d ms)", src.name, src.type, len(items), elapsed_ms)
         except Exception as exc:
             elapsed_ms = int((time.monotonic() - t0) * 1000)
             err_msg = f"{type(exc).__name__}: {exc}"
@@ -106,7 +109,7 @@ def run_cycle(
                     duration_ms=elapsed_ms,
                 )
             )
-            logger.warning("Falha isolada na fonte '%s' (%s): %s", src.name, src.type, err_msg)
+            logger.warning("Isolated failure on source '%s' (%s): %s", src.name, src.type, err_msg)
 
     unique_offers = _dedupe_collected(collected)
 
@@ -143,43 +146,44 @@ def run_cycle(
     alerts_deferred = 0
     cap = limit_override if limit_override is not None else config.settings.max_alerts_per_run
     cap = max(1, cap)
+    prune_days = max(config.settings.retention_days * 3, params.history_prune_days)
 
     if seed_baseline:
         for item in eligible:
             store.mark_notified(item.offer, item.matched_rules)
-        store.prune(max(config.settings.retention_days * 3, 30))
+        store.prune(prune_days)
         store.save()
-        logger.info("Baseline inicializada: %d ofertas marcadas como vistas sem envio.", len(eligible))
+        logger.info("Baseline seeded: %d eligible offers marked as seen without sending.", len(eligible))
     elif dry_run:
-        logger.info("Modo dry-run ativo: %d ofertas elegíveis encontradas (0 enviadas).", total_matched)
+        logger.info("Dry-run active: %d eligible offers found (0 sent).", total_matched)
     else:
         to_send = eligible[:cap]
         alerts_deferred = max(0, len(eligible) - len(to_send))
 
         if to_send and notifier is None:
-            raise ValueError("Notificador não configurado para envio em modo ativo.")
+            raise ValueError("Notifier is not configured for live alert delivery.")
 
         for item in to_send:
             try:
-                _emit(on_progress, f"Enviando alerta: {item.offer.title[:60]}...")
+                _emit(on_progress, f"Sending alert: {item.offer.title[:60]}...")
                 assert notifier is not None
                 notifier.send_offer(item)
                 store.mark_notified(item.offer, item.matched_rules)
                 alerts_sent += 1
             except Exception as exc:
                 alerts_failed += 1
-                logger.error("Erro ao notificar oferta '%s': %s", item.offer.offer_id, exc)
+                logger.error("Failed to notify offer '%s': %s", item.offer.offer_id, exc)
 
-        if alerts_deferred > 0 and notifier is not None and alerts_sent > 0:
+        if alerts_deferred > 0 and notifier is not None and alerts_sent > 0 and params.send_overflow_notice:
             try:
                 notifier.send_notice(
-                    f"Limite de {cap} alertas por ciclo atingido: +{alerts_deferred} oferta(s) elegível(eis) "
-                    "ficaram na fila para a próxima execução."
+                    f"Limit of {cap} alerts per run reached: +{alerts_deferred} additional eligible deal(s) "
+                    "queued for the next cycle."
                 )
             except Exception as exc:
-                logger.warning("Não foi possível enviar aviso de limite de alertas: %s", exc)
+                logger.warning("Could not send overflow notice: %s", exc)
 
-        store.prune(max(config.settings.retention_days * 3, 30))
+        store.prune(prune_days)
         store.save()
 
     sources_ok = sum(1 for r in source_results if r.ok)
@@ -187,7 +191,7 @@ def run_cycle(
     finished_at = utc_now_iso()
 
     logger.info(
-        "Resumo do ciclo: fontes_ok=%d fontes_erro=%d coletadas=%d elegiveis=%d duplicadas=%d enviadas=%d falhas_envio=%d na_fila=%d",
+        "Cycle summary: sources_ok=%d sources_failed=%d collected=%d eligible=%d duplicates=%d sent=%d send_failed=%d queued=%d",
         sources_ok,
         sources_failed,
         len(unique_offers),

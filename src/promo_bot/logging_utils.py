@@ -1,4 +1,4 @@
-"""Configuração de logging com mascaramento automático de segredos."""
+"""Logging configuration with automatic secret redaction."""
 
 from __future__ import annotations
 
@@ -11,8 +11,16 @@ from typing import Iterable
 _TELEGRAM_BOT_PATH_RE = re.compile(r"bot\d+:[A-Za-z0-9_-]{10,}")
 
 
+def resolve_log_level(level_name: str | int | None) -> int:
+    """Converts a log level name (e.g. 'INFO', 'DEBUG') into a logging constant."""
+    if isinstance(level_name, int):
+        return level_name
+    cleaned = str(level_name or "INFO").strip().upper()
+    return getattr(logging, cleaned, logging.INFO)
+
+
 def redact_secrets(text: str, secrets: Iterable[str]) -> str:
-    """Substitui qualquer segredo conhecido (ou padrão bot<token>) por [REDACTED]."""
+    """Replaces known secrets (and bot<token> URL patterns) with [REDACTED]."""
     if not text:
         return text
     result = _TELEGRAM_BOT_PATH_RE.sub("bot[REDACTED]", text)
@@ -23,7 +31,7 @@ def redact_secrets(text: str, secrets: Iterable[str]) -> str:
 
 
 class SecretRedactingFilter(logging.Filter):
-    """Filtro de logging que impede vazamento de tokens em mensagens e tracebacks."""
+    """Logging filter that scrubs tokens from log messages and tracebacks."""
 
     def __init__(self, extra_secrets: Iterable[str] | None = None) -> None:
         super().__init__()
@@ -62,7 +70,7 @@ class SecretRedactingFilter(logging.Filter):
 
 
 def ensure_safe_console_streams() -> None:
-    """Garante escrita UTF-8 segura ou fallback com replace em consoles Windows."""
+    """Ensures UTF-8 safe output on Windows consoles with replacement fallback."""
     for stream_name in ("stdout", "stderr"):
         stream = getattr(sys, stream_name, None)
         if stream is not None and hasattr(stream, "reconfigure"):
@@ -76,23 +84,24 @@ def ensure_safe_console_streams() -> None:
 
 
 def configure_logging(
-    level: int = logging.INFO,
+    level: int | str = logging.INFO,
     extra_secrets: Iterable[str] | None = None,
     extra_handlers: list[logging.Handler] | None = None,
 ) -> logging.Logger:
-    """Configura logger raiz da aplicação com proteção contra vazamento de segredos."""
+    """Configures the root promo_bot logger with secret redaction enabled."""
     ensure_safe_console_streams()
+    resolved_level = resolve_log_level(level)
     redacting_filter = SecretRedactingFilter(extra_secrets)
 
     logger = logging.getLogger("promo_bot")
-    logger.setLevel(level)
+    logger.setLevel(resolved_level)
     logger.propagate = False
     logger.handlers.clear()
 
     formatter = logging.Formatter("[%(asctime)s] %(levelname)-5s %(name)s: %(message)s", "%H:%M:%S")
 
     console_handler = logging.StreamHandler(sys.stdout)
-    console_handler.setLevel(level)
+    console_handler.setLevel(resolved_level)
     console_handler.setFormatter(formatter)
     console_handler.addFilter(redacting_filter)
     logger.addHandler(console_handler)

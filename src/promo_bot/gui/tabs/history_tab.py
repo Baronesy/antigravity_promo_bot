@@ -1,4 +1,4 @@
-"""Aba Histórico: consultar, filtrar, remover itens e puxar histórico da nuvem."""
+"""History tab: inspect, search, prune, and sync seen offers from GitHub."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from promo_bot.state import SeenOffersStore
 
 
 class HistoryTab(ctk.CTkFrame):
-    """Visualização e manutenção de data/seen_offers.json."""
+    """Viewer and manager for data/seen_offers.json."""
 
     def __init__(self, master, app) -> None:
         super().__init__(master, fg_color="transparent")
@@ -28,20 +28,20 @@ class HistoryTab(ctk.CTkFrame):
 
         self.search_var = ctk.StringVar()
         self.search_var.trace_add("write", lambda *_: self.refresh_history())
-        ctk.CTkEntry(top, textvariable=self.search_var, placeholder_text="Buscar no histórico...", width=280).pack(
+        ctk.CTkEntry(top, textvariable=self.search_var, placeholder_text="Search history...", width=280).pack(
             side="left", padx=8, pady=8
         )
 
-        ctk.CTkButton(top, text="🔄 Recarregar", width=110, command=self.refresh_history).pack(side="left", padx=4, pady=8)
+        ctk.CTkButton(top, text="🔄 Reload", width=110, command=self.refresh_history).pack(side="left", padx=4, pady=8)
         ctk.CTkButton(
             top,
-            text="☁ Atualizar da Nuvem",
+            text="☁ Pull Cloud History",
             fg_color="#1f6aa5",
             command=self.app.sync_pull_state,
         ).pack(side="left", padx=4, pady=8)
         ctk.CTkButton(
             top,
-            text="🗑 Limpar Tudo",
+            text="🗑 Clear All",
             fg_color="#b71c1c",
             hover_color="#7f0000",
             command=self._clear_all,
@@ -69,7 +69,7 @@ class HistoryTab(ctk.CTkFrame):
             ]
 
         if not items:
-            ctk.CTkLabel(self.items_scroll, text="Nenhuma oferta registrada no histórico.", text_color="gray").grid(
+            ctk.CTkLabel(self.items_scroll, text="No notified deals recorded in history yet.", text_color="gray").grid(
                 row=0, column=0, sticky="w", padx=8, pady=12
             )
             return
@@ -90,12 +90,12 @@ class HistoryTab(ctk.CTkFrame):
             )
             url = item.get("url") or ""
             if url:
-                ctk.CTkButton(card, text="Abrir", width=70, command=lambda u=url: webbrowser.open(u)).grid(
+                ctk.CTkButton(card, text="Open", width=70, command=lambda u=url: webbrowser.open(u)).grid(
                     row=0, column=1, padx=4, pady=6
                 )
             ctk.CTkButton(
                 card,
-                text="Remover",
+                text="Remove",
                 width=80,
                 fg_color="#546e7a",
                 command=lambda oid=item["offer_id"]: self._remove_item(oid),
@@ -109,7 +109,7 @@ class HistoryTab(ctk.CTkFrame):
         self.refresh_history()
 
     def _clear_all(self) -> None:
-        if not messagebox.askyesno("Limpar Histórico", "Apagar todo o histórico de ofertas já notificadas?"):
+        if not messagebox.askyesno("Clear History", "Delete all notified deal records from local history?"):
             return
         store = SeenOffersStore(self.app.state_path)
         store.load()

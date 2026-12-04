@@ -170,20 +170,22 @@ sources:
   params:
     mode: search
     query: monitor gamer
-- name: rss_exemplo
+- name: rss_example
   type: rss
   enabled: false
   params:
-    url: https://example.com/ofertas.xml
+    url: https://example.com/deals.xml
 rules:
 - id: gpu_rtx
-  name: Placas de Vídeo RTX
-  category: Hardware PC Gamer
+  name: NVIDIA RTX GPUs
+  category: PC Gaming Hardware
   enabled: true
   any_keywords:
   - rtx 4070
+  - rtx 4080
   - rtx 5060
   - rtx 5060ti
+  - rtx 5060 ti
   - rtx 5070
   exclude_keywords:
   - notebook
@@ -193,11 +195,11 @@ rules:
   - cabo
   - suporte
   - riser
-  max_price: 3500.0
+  max_price: 3000.0
   require_price: true
 - id: gpu_rx
-  name: Placas de Vídeo Radeon RX
-  category: Hardware PC Gamer
+  name: AMD Radeon RX GPUs
+  category: PC Gaming Hardware
   enabled: false
   any_keywords:
   - rx 6600
@@ -215,8 +217,8 @@ rules:
   max_price: 3800.0
   require_price: true
 - id: cpu_gamer
-  name: Processadores Ryzen / Intel
-  category: Hardware PC Gamer
+  name: Ryzen / Intel CPUs
+  category: PC Gaming Hardware
   enabled: false
   any_keywords:
   - ryzen 5 5600
@@ -235,8 +237,8 @@ rules:
   max_price: 2800.0
   require_price: true
 - id: ssd_nvme
-  name: SSD NVMe 1TB / 2TB
-  category: Hardware PC Gamer
+  name: NVMe SSD 1TB / 2TB
+  category: PC Gaming Hardware
   enabled: false
   any_keywords:
   - ssd nvme
@@ -254,8 +256,8 @@ rules:
   max_price: 700.0
   require_price: true
 - id: ram_gamer
-  name: Memória RAM DDR4 / DDR5
-  category: Hardware PC Gamer
+  name: DDR4 / DDR5 RAM
+  category: PC Gaming Hardware
   enabled: false
   any_keywords:
   - ddr5
@@ -271,8 +273,8 @@ rules:
   max_price: 650.0
   require_price: true
 - id: monitor_gamer
-  name: Monitor Gamer 144Hz+
-  category: Periféricos / Monitores
+  name: Gaming Monitor 144Hz+
+  category: Peripherals / Monitors
   enabled: false
   any_keywords:
   - monitor gamer
@@ -288,8 +290,8 @@ rules:
   max_price: 1600.0
   require_price: true
 - id: outros_exemplo
-  name: Outros Produtos — Exemplo (Air Fryer / Fone)
-  category: Outros Produtos
+  name: Other Products — Example (Air Fryer / Headphones)
+  category: Other Products
   enabled: false
   any_keywords:
   - air fryer

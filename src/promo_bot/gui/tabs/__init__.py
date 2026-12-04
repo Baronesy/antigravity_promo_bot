@@ -1,1 +1,1 @@
-"""Abas da interface gráfica CustomTkinter."""
+"""Desktop GUI tab panels."""

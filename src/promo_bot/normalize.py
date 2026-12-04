@@ -1,4 +1,4 @@
-"""Normalização de texto, preços BRL, URLs canônicas e ofertas."""
+"""Normalization helpers for text, BRL prices, canonical URLs, and offers."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ _CURRENCY_NUMBER_RE = re.compile(
 
 
 def normalize_text(text: str) -> str:
-    """Converte para minúsculas, remove acentos e colapsa espaços."""
+    """Lowercases text, strips diacritics, and collapses whitespace."""
     if not text:
         return ""
     nfd = unicodedata.normalize("NFD", str(text))
@@ -47,7 +47,7 @@ def normalize_text(text: str) -> str:
 
 
 def parse_brl_price(value: Any) -> float | None:
-    """Extrai preço positivo em float a partir de número ou texto BRL/EN."""
+    """Extracts a positive float price from numeric values or BRL/EN currency strings."""
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
@@ -64,16 +64,16 @@ def parse_brl_price(value: Any) -> float | None:
 
     token = match.group(1)
     if "," in token and "." in token:
-        # Ex.: "1.799,90" -> "1799.90"
+        # e.g. "1.799,90" -> "1799.90"
         cleaned = token.replace(".", "").replace(",", ".")
     elif "," in token:
-        # Ex.: "21,20" -> "21.20"
+        # e.g. "21,20" -> "21.20"
         cleaned = token.replace(",", ".")
     elif re.fullmatch(r"\d{1,3}(?:\.\d{3})+", token):
-        # Ex.: "5.699" ou "1.200.000" (milhar sem centavos, comum no Pelando)
+        # e.g. "5.699" (thousand separator without cents, common on Pelando)
         cleaned = token.replace(".", "")
     else:
-        # Ex.: "599.99" ou "1500"
+        # e.g. "599.99" or "1500"
         cleaned = token
 
     try:
@@ -84,7 +84,7 @@ def parse_brl_price(value: Any) -> float | None:
 
 
 def canonicalize_url(url: str) -> str:
-    """Normaliza esquema/host e remove parâmetros de rastreamento."""
+    """Normalizes scheme/host and strips tracking query parameters."""
     raw = (url or "").strip()
     if not raw:
         return ""
@@ -105,7 +105,7 @@ def canonicalize_url(url: str) -> str:
 
 
 def make_stable_offer_id(prefix: str, raw_id: str | None, canonical_url: str) -> str:
-    """Gera identificador estável prefixado por fonte/plataforma."""
+    """Builds a stable offer identifier prefixed by source/platform."""
     clean_prefix = normalize_text(prefix).replace(" ", "_") or "item"
     if raw_id is not None and str(raw_id).strip():
         return f"{clean_prefix}:{str(raw_id).strip()}"
@@ -114,12 +114,12 @@ def make_stable_offer_id(prefix: str, raw_id: str | None, canonical_url: str) ->
 
 
 def utc_now_iso() -> str:
-    """Retorna timestamp UTC ISO-8601 sem microssegundos."""
+    """Returns current UTC timestamp in ISO-8601 format without microseconds."""
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
 def finalize_offer(offer: Offer) -> Offer:
-    """Padroniza URL canônica, preço de referência, desconto e timestamp."""
+    """Standardizes canonical URL, reference price, discount percentage, and timestamp."""
     clean_url = canonicalize_url(offer.url)
     price = round(offer.price, 2) if offer.price is not None and offer.price > 0 else None
     ref_price = (

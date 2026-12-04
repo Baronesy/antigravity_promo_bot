@@ -1,3 +1,3 @@
-"""Pacote principal do Bot Monitor de Promoções."""
+"""Promo Monitor Bot core package."""
 
 __version__ = "0.1.0"

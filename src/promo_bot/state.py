@@ -1,4 +1,4 @@
-"""Armazenamento persistente e deduplicação de ofertas já notificadas."""
+"""Persistent deduplication store backed by data/seen_offers.json."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _parse_iso(ts: str | None) -> datetime | None:
 
 
 def merge_state_dicts(local_data: dict[str, Any], remote_data: dict[str, Any]) -> dict[str, Any]:
-    """Mescla dois estados JSON preservando o alerta mais recente por offer_id."""
+    """Merges two seen-offers JSON dicts, keeping the most recent notification per offer_id."""
     local_items = dict((local_data or {}).get("items") or {})
     remote_items = dict((remote_data or {}).get("items") or {})
     merged: dict[str, dict[str, Any]] = {}
@@ -62,14 +62,14 @@ def merge_state_dicts(local_data: dict[str, Any], remote_data: dict[str, Any]) -
 
 
 class SeenOffersStore:
-    """Gerencia o arquivo data/seen_offers.json para evitar alertas duplicados."""
+    """Manages data/seen_offers.json to prevent duplicate alerts across runs."""
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self._items: dict[str, dict[str, Any]] = {}
 
     def load(self) -> dict[str, dict[str, Any]]:
-        """Carrega itens vistos do disco ou inicializa estrutura vazia."""
+        """Loads seen items from disk or initializes an empty store."""
         if not self.path.exists():
             self._items = {}
             return self._items
@@ -91,7 +91,7 @@ class SeenOffersStore:
         price_drop_percent: float,
         now: datetime | None = None,
     ) -> tuple[bool, bool, float | None]:
-        """Retorna (should_notify, is_price_drop, previous_price)."""
+        """Returns (should_notify, is_price_drop, previous_price)."""
         entry = self._items.get(offer.offer_id)
         if not entry:
             return True, False, None
@@ -123,7 +123,7 @@ class SeenOffersStore:
         rule_names: list[str],
         now: datetime | None = None,
     ) -> None:
-        """Registra ou atualiza oferta notificada."""
+        """Records or updates an offer after a notification is sent."""
         ts = _utc_now(now).isoformat()
         existing = self._items.get(offer.offer_id) or {}
         first_seen = existing.get("first_seen_at") or ts
@@ -140,7 +140,7 @@ class SeenOffersStore:
         }
 
     def prune(self, max_age_days: int, now: datetime | None = None) -> int:
-        """Remove entradas mais antigas que max_age_days e retorna a quantidade removida."""
+        """Deletes entries older than max_age_days and returns the count removed."""
         current_dt = _utc_now(now)
         cutoff = current_dt - timedelta(days=max(1, max_age_days))
         to_delete: list[str] = []
@@ -153,18 +153,18 @@ class SeenOffersStore:
         return len(to_delete)
 
     def remove(self, offer_id: str) -> bool:
-        """Remove uma oferta específica do histórico."""
+        """Removes a specific offer from history."""
         if offer_id in self._items:
             del self._items[offer_id]
             return True
         return False
 
     def clear(self) -> None:
-        """Limpa todo o histórico em memória."""
+        """Clears all in-memory history entries."""
         self._items.clear()
 
     def list_items(self) -> list[dict[str, Any]]:
-        """Retorna lista ordenada do alerta mais recente para o mais antigo."""
+        """Returns entries sorted from most recently notified to oldest."""
         return sorted(
             (dict(v) for v in self._items.values()),
             key=lambda item: item.get("last_notified_at") or "",
@@ -172,11 +172,11 @@ class SeenOffersStore:
         )
 
     def to_dict(self) -> dict[str, Any]:
-        """Serializa o estado atual em dicionário."""
+        """Serializes current state into a dictionary."""
         return {"version": 1, "items": dict(self._items)}
 
     def save(self) -> None:
-        """Persiste estado atomicamente no disco em JSON formatado."""
+        """Atomically writes state to disk as formatted JSON."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         payload = json.dumps(self.to_dict(), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         fd, tmp_name = tempfile.mkstemp(prefix=".seen_", suffix=".tmp", dir=str(self.path.parent))

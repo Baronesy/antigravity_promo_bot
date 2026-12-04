@@ -1,4 +1,4 @@
-"""Coletor genérico de feeds RSS/Atom com timeout controlado."""
+"""Generic RSS/Atom feed collector with controlled HTTP timeouts."""
 
 from __future__ import annotations
 
@@ -10,12 +10,12 @@ from promo_bot.normalize import finalize_offer, make_stable_offer_id, parse_brl_
 
 
 class RssCollector(BaseCollector):
-    """Coleta itens de qualquer feed RSS/Atom e extrai preço quando presente no texto."""
+    """Collects entries from an RSS/Atom feed and extracts BRL prices when available."""
 
     def collect(self, source: SourceConfig, timeout: int = 15) -> list[Offer]:
         url = str((source.params or {}).get("url") or "").strip()
         if not url:
-            raise ValueError(f"Fonte '{source.name}' (rss) requer parâmetro 'url'.")
+            raise ValueError(f"Source '{source.name}' (rss) requires 'url'.")
 
         resp = self.get_session().get(url, timeout=timeout)
         resp.raise_for_status()

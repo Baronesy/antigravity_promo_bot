@@ -1,1 +1,1 @@
-"""Notificadores de promoções."""
+"""Deal notification channel plugins."""

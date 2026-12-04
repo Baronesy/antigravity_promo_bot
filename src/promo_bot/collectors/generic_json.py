@@ -1,4 +1,4 @@
-"""Coletor genérico de endpoints JSON configuráveis via dot-path."""
+"""Generic JSON endpoint collector configured via dot-path field mappings."""
 
 from __future__ import annotations
 
@@ -28,13 +28,13 @@ def _extract_path(obj: Any, path: str | None) -> Any:
 
 
 class GenericJsonCollector(BaseCollector):
-    """Coleta ofertas de qualquer API JSON mapeando campos via dot-path."""
+    """Collects deals from any JSON API by mapping dot-path fields."""
 
     def collect(self, source: SourceConfig, timeout: int = 15) -> list[Offer]:
         params = source.params or {}
         url = str(params.get("url") or "").strip()
         if not url:
-            raise ValueError(f"Fonte '{source.name}' (json) requer parâmetro 'url'.")
+            raise ValueError(f"Source '{source.name}' (json) requires 'url'.")
 
         headers = params.get("headers") if isinstance(params.get("headers"), dict) else None
         resp = self.get_session().get(url, headers=headers, timeout=timeout)
@@ -43,7 +43,7 @@ class GenericJsonCollector(BaseCollector):
 
         items = _extract_path(payload, params.get("items_path"))
         if not isinstance(items, list):
-            raise ValueError(f"Fonte '{source.name}': items_path não retornou lista.")
+            raise ValueError(f"Source '{source.name}': items_path did not return a list.")
 
         fields = params.get("fields") or {}
         base_url = str(params.get("base_url") or url).strip()

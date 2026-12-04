@@ -1,4 +1,4 @@
-name: Monitor de Promocoes
+name: Promo Monitor
 
 on:
   schedule:
@@ -6,17 +6,17 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Simular execução sem enviar alertas no Telegram nem gravar estado'
+        description: 'Simulate execution without sending Telegram alerts or saving state'
         required: false
         default: false
         type: boolean
       send_test_alert:
-        description: 'Enviar uma mensagem de teste no Telegram ao iniciar'
+        description: 'Send a Telegram test alert on startup'
         required: false
         default: false
         type: boolean
       use_fixture:
-        description: 'Usar fixtures/sample_offers.json em vez das lojas reais'
+        description: 'Run against fixtures/sample_offers.json instead of live sources'
         required: false
         default: false
         type: boolean
@@ -71,7 +71,7 @@ jobs:
         if: ${{ inputs.dry_run != true }}
         run: |
           if git diff --quiet data/seen_offers.json; then
-            echo "Nenhuma atualização em data/seen_offers.json."
+            echo "No updates in data/seen_offers.json."
             exit 0
           fi
           git config user.name "github-actions[bot]"

@@ -1,4 +1,4 @@
-"""Motor de filtragem de ofertas por palavras-chave, preço, desconto e fontes."""
+"""Rule-based deal filtering engine for keywords, price bounds, discounts, and sources."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from promo_bot.normalize import normalize_text
 
 
 def offer_matches_rule(offer: Offer, rule: FilterRule) -> bool:
-    """Retorna True se a oferta atende integralmente os critérios da regra."""
+    """Returns True when an offer satisfies every criterion of the given rule."""
     if not rule.enabled or not offer.available:
         return False
 
@@ -49,5 +49,5 @@ def offer_matches_rule(offer: Offer, rule: FilterRule) -> bool:
 
 
 def match_offer_rules(offer: Offer, rules: list[FilterRule]) -> list[FilterRule]:
-    """Retorna todas as regras ativas que casam com a oferta."""
+    """Returns all enabled rules matched by the offer."""
     return [rule for rule in rules if offer_matches_rule(offer, rule)]

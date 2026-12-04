@@ -1,4 +1,4 @@
-"""Coletor para canais públicos do Telegram via versão web (t.me/s/<canal>)."""
+"""Collector for public Telegram channels via web preview (t.me/s/<channel>)."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ _IGNORE_LINK_CONTEXTS = ("resgate", "cupom", "cupons", "grupo de ofertas", "entr
 
 
 def _clean_text_lines(txt_el: Tag) -> list[str]:
-    """Extrai linhas visíveis preservando quebras <br> e removendo emojis isolados."""
+    """Extracts visible text lines preserving <br> line breaks and stripping empty emoji-only lines."""
     for br in txt_el.find_all("br"):
         br.replace_with("\n")
     raw = txt_el.get_text("\n")
@@ -55,7 +55,7 @@ def _clean_text_lines(txt_el: Tag) -> list[str]:
 
 
 def _pick_offer_url(txt_el: Tag, fallback_url: str) -> str:
-    """Escolhe o link do produto ignorando hashtags, imagens e convites de grupo."""
+    """Selects the product URL, ignoring hashtags, images, and group invite links."""
     candidates: list[tuple[str, str]] = []
     for anchor in txt_el.select("a[href]"):
         href = (anchor.get("href") or "").strip()
@@ -85,7 +85,7 @@ def _pick_offer_url(txt_el: Tag, fallback_url: str) -> str:
 
 
 def _extract_title_and_store(lines: list[str], fallback_store: str | None) -> tuple[str, str | None]:
-    """Monta título limpo a partir das linhas descritivas anteriores ao preço/link."""
+    """Builds a clean product title and infers store name from leading post lines."""
     store = fallback_store
     useful: list[str] = []
 
@@ -98,7 +98,7 @@ def _extract_title_and_store(lines: list[str], fallback_store: str | None) -> tu
         if any(norm.startswith(m) for m in ("r$", "cupom", "resgate", "link do produto", "compre aqui", "estoque limitado", "ou parcelado")):
             break
 
-        # Remove prefixo de loja tipo "PATOLOCO | Placa..." ou "SHOPEE | Placa..."
+        # Strip store prefix such as "PATOLOCO | Placa..." or "SHOPEE | Placa..."
         if "|" in line and not useful:
             first, rest = line.split("|", 1)
             first_key = normalize_text(first).upper()
@@ -110,13 +110,12 @@ def _extract_title_and_store(lines: list[str], fallback_store: str | None) -> tu
                 if not norm:
                     continue
 
-        # Se a linha inteira é o nome da loja antes do título
         if norm.upper() in _KNOWN_STORES and not useful:
             if store is None:
                 store = _KNOWN_STORES[norm.upper()]
             continue
 
-        # Remove sufixo de preço embutido no título (ex.: "Monitor ... - R$ 4.589,23" ou "por R$4.364,02")
+        # Strip inline price suffix from the title line
         cut_line = re.split(r"\s*(?:[-–|]\s*|\bpor\s+)?R\$\s*\d", line, maxsplit=1, flags=re.IGNORECASE)[0].strip()
         if cut_line.startswith("Oferta a partir de"):
             break
@@ -130,7 +129,7 @@ def _extract_title_and_store(lines: list[str], fallback_store: str | None) -> tu
 
 
 class TelegramChannelCollector(BaseCollector):
-    """Coleta ofertas publicadas em canais públicos de Telegram via t.me/s/<canal>."""
+    """Collects deals posted in public Brazilian Telegram deal channels via t.me/s/<channel>."""
 
     BASE_URL = "https://t.me/s/{channel}"
 
@@ -140,7 +139,7 @@ class TelegramChannelCollector(BaseCollector):
         url = str(params.get("url") or "").strip()
         if not url:
             if not channel:
-                raise ValueError(f"Fonte '{source.name}' (telegram_channel) requer 'channel' ou 'url'.")
+                raise ValueError(f"Source '{source.name}' (telegram_channel) requires 'channel' or 'url'.")
             url = self.BASE_URL.format(channel=channel)
 
         resp = self.get_session().get(url, timeout=timeout)
@@ -176,7 +175,6 @@ class TelegramChannelCollector(BaseCollector):
 
             coupon_match = _COUPON_RE.search(full_text)
             coupon = coupon_match.group(1).strip() if coupon_match else None
-            # Evita falso positivo caso o texto seja "Cupom: Resgate..."
             if coupon and coupon.lower() in {"resgate", "disponivel", "no", "na", "da", "do", "pagina"}:
                 coupon = None
 

@@ -1,4 +1,4 @@
-"""Coletor para o comparador de hardware MeuPC.net (meupc.net/ofertas)."""
+"""Collector for MeuPC.net hardware price comparison deals (meupc.net/ofertas)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _PCT_RE = re.compile(r"-?\s*(\d+(?:[.,]\d+)?)\s*%")
 
 
 class MeuPcCollector(BaseCollector):
-    """Coleta promoções verificadas de peças de PC no MeuPC.net."""
+    """Collects curated PC hardware deals from MeuPC.net."""
 
     DEFAULT_URL = "https://meupc.net/ofertas"
 

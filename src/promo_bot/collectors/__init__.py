@@ -1,1 +1,1 @@
-"""Coletores de promoções."""
+"""Deal collector plugins."""

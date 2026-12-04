@@ -1,4 +1,4 @@
-"""Coletor para Promobit via JSON embutido em __NEXT_DATA__."""
+"""Collector for Promobit via SSR __NEXT_DATA__ embedded JSON."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ _EXPIRED_STATUSES = {"EXPIRED", "ENDED", "INACTIVE", "REMOVED", "CLOSED"}
 
 
 class PromobitCollector(BaseCollector):
-    """Extrai ofertas do bloco Next.js SSR (__NEXT_DATA__) do Promobit."""
+    """Extracts offers from Promobit's Next.js SSR __NEXT_DATA__ payload."""
 
     DEFAULT_URL = "https://www.promobit.com.br/promocoes/informatica/"
 
@@ -26,7 +26,7 @@ class PromobitCollector(BaseCollector):
         soup = BeautifulSoup(html, "html.parser")
         next_script = soup.find("script", id="__NEXT_DATA__")
         if not next_script or not next_script.string:
-            raise ValueError(f"Promobit: bloco __NEXT_DATA__ não encontrado em {url}")
+            raise ValueError(f"Promobit: __NEXT_DATA__ block not found at {url}")
 
         data = json.loads(next_script.string)
         page_props = data.get("props", {}).get("pageProps", {})
@@ -53,7 +53,7 @@ class PromobitCollector(BaseCollector):
             canonical_url = f"https://www.promobit.com.br/oferta/{slug}"
             price = parse_brl_price(item.get("offerPrice"))
             old_price = parse_brl_price(item.get("offerOldPrice"))
-            # Promobit usa a grafia oficial 'offerDiscontPercentage' (sem 'u')
+            # Promobit API uses the spelling 'offerDiscontPercentage' (without 'u')
             raw_disc = item.get("offerDiscontPercentage")
             discount = float(raw_disc) if raw_disc not in (None, "", 0) else None
             store = str(item.get("storeName") or "").strip() or None

@@ -1,14 +1,17 @@
-"""Leitura, validação e persistência de configuração YAML (config/targets.yaml)."""
+"""YAML configuration loading, validation, and atomic saving (config/targets.yaml)."""
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
 import tempfile
-from typing import Any
+from typing import Any, TYPE_CHECKING
 import yaml
 
 from promo_bot.models import AppConfig, AppSettings, FilterRule, SourceConfig
+
+if TYPE_CHECKING:
+    from promo_bot.parameters_manager import BotParameters
 
 
 def _as_str_list(value: Any) -> list[str]:
@@ -18,7 +21,7 @@ def _as_str_list(value: Any) -> list[str]:
         return [v.strip() for v in value.split(",") if v.strip()]
     if isinstance(value, list):
         return [str(v).strip() for v in value if str(v).strip()]
-    raise ValueError(f"Esperada lista de strings, recebido {type(value).__name__}")
+    raise ValueError(f"Expected list of strings, got {type(value).__name__}")
 
 
 def _as_optional_float(value: Any, field_name: str) -> float | None:
@@ -27,46 +30,54 @@ def _as_optional_float(value: Any, field_name: str) -> float | None:
     try:
         return float(value)
     except (TypeError, ValueError) as exc:
-        raise ValueError(f"Campo '{field_name}' deve ser numérico: {value!r}") from exc
+        raise ValueError(f"Field '{field_name}' must be numeric: {value!r}") from exc
 
 
-def config_from_dict(data: dict[str, Any]) -> AppConfig:
-    """Constrói e valida um AppConfig a partir de um dicionário YAML."""
+def config_from_dict(
+    data: dict[str, Any],
+    defaults: BotParameters | None = None,
+) -> AppConfig:
+    """Builds and validates an AppConfig from a parsed YAML dictionary."""
     if not isinstance(data, dict):
-        raise ValueError("Arquivo de configuração deve ser um objeto YAML/dict.")
+        raise ValueError("Configuration file must be a YAML mapping/object.")
 
     raw_settings = data.get("settings") or {}
     if not isinstance(raw_settings, dict):
-        raise ValueError("'settings' deve ser um objeto.")
+        raise ValueError("'settings' must be a mapping/object.")
+
+    default_retention = defaults.retention_days if defaults else 7
+    default_drop = defaults.price_drop_renotify_percent if defaults else 5.0
+    default_timeout = defaults.request_timeout_seconds if defaults else 15
+    default_max_alerts = defaults.max_alerts_per_run if defaults else 15
+    default_channel = defaults.notification_channel if defaults else "telegram"
 
     settings = AppSettings(
-        retention_days=max(1, int(raw_settings.get("retention_days", 7))),
-        price_drop_renotify_percent=max(0.0, float(raw_settings.get("price_drop_renotify_percent", 5.0))),
-        request_timeout_seconds=max(3, int(raw_settings.get("request_timeout_seconds", 15))),
-        max_alerts_per_run=max(1, int(raw_settings.get("max_alerts_per_run", 15))),
-        notification_channel=str(raw_settings.get("notification_channel", "telegram")).strip() or "telegram",
+        retention_days=max(1, int(raw_settings.get("retention_days", default_retention))),
+        price_drop_renotify_percent=max(0.0, float(raw_settings.get("price_drop_renotify_percent", default_drop))),
+        request_timeout_seconds=max(3, int(raw_settings.get("request_timeout_seconds", default_timeout))),
+        max_alerts_per_run=max(1, int(raw_settings.get("max_alerts_per_run", default_max_alerts))),
+        notification_channel=str(raw_settings.get("notification_channel", default_channel)).strip() or default_channel,
     )
 
     sources: list[SourceConfig] = []
     seen_source_names: set[str] = set()
     for idx, raw_source in enumerate(data.get("sources") or []):
         if not isinstance(raw_source, dict):
-            raise ValueError(f"Fonte #{idx + 1} inválida.")
+            raise ValueError(f"Source #{idx + 1} is invalid.")
         name = str(raw_source.get("name", "")).strip()
         src_type = str(raw_source.get("type", "")).strip().lower()
         if not name or not src_type:
-            raise ValueError(f"Fonte #{idx + 1} precisa de 'name' e 'type'.")
+            raise ValueError(f"Source #{idx + 1} requires both 'name' and 'type'.")
         if name in seen_source_names:
-            raise ValueError(f"Nome de fonte duplicado: {name}")
+            raise ValueError(f"Duplicate source name: {name}")
         seen_source_names.add(name)
 
         params = raw_source.get("params")
         if params is None:
-            # Permite também chaves inline no YAML além de params: {...}
             reserved = {"name", "type", "enabled", "params"}
             params = {k: v for k, v in raw_source.items() if k not in reserved}
         elif not isinstance(params, dict):
-            raise ValueError(f"Parâmetros da fonte '{name}' devem ser um objeto.")
+            raise ValueError(f"Parameters for source '{name}' must be an object.")
 
         sources.append(
             SourceConfig(
@@ -81,20 +92,20 @@ def config_from_dict(data: dict[str, Any]) -> AppConfig:
     seen_rule_ids: set[str] = set()
     for idx, raw_rule in enumerate(data.get("rules") or []):
         if not isinstance(raw_rule, dict):
-            raise ValueError(f"Regra #{idx + 1} inválida.")
+            raise ValueError(f"Rule #{idx + 1} is invalid.")
         rule_id = str(raw_rule.get("id", "")).strip()
         rule_name = str(raw_rule.get("name", "")).strip()
         if not rule_id or not rule_name:
-            raise ValueError(f"Regra #{idx + 1} precisa de 'id' e 'name'.")
+            raise ValueError(f"Rule #{idx + 1} requires both 'id' and 'name'.")
         if rule_id in seen_rule_ids:
-            raise ValueError(f"ID de regra duplicado: {rule_id}")
+            raise ValueError(f"Duplicate rule ID: {rule_id}")
         seen_rule_ids.add(rule_id)
 
         rules.append(
             FilterRule(
                 id=rule_id,
                 name=rule_name,
-                category=str(raw_rule.get("category", "Geral")).strip() or "Geral",
+                category=str(raw_rule.get("category", "General")).strip() or "General",
                 enabled=bool(raw_rule.get("enabled", True)),
                 sources=_as_str_list(raw_rule.get("sources")),
                 any_keywords=_as_str_list(raw_rule.get("any_keywords")),
@@ -113,7 +124,7 @@ def config_from_dict(data: dict[str, Any]) -> AppConfig:
 
 
 def config_to_dict(config: AppConfig) -> dict[str, Any]:
-    """Serializa AppConfig em estrutura YAML limpa e legível."""
+    """Serializes AppConfig into a clean YAML-ready dictionary."""
     sources_out: list[dict[str, Any]] = []
     for src in config.sources:
         entry: dict[str, Any] = {
@@ -163,17 +174,17 @@ def config_to_dict(config: AppConfig) -> dict[str, Any]:
     }
 
 
-def load_config(path: str | Path) -> AppConfig:
-    """Carrega e valida arquivo YAML de configuração."""
+def load_config(path: str | Path, defaults: BotParameters | None = None) -> AppConfig:
+    """Loads and validates a YAML configuration file."""
     cfg_path = Path(path)
     if not cfg_path.exists():
-        raise FileNotFoundError(f"Arquivo de configuração não encontrado: {cfg_path}")
+        raise FileNotFoundError(f"Configuration file not found: {cfg_path}")
     raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
-    return config_from_dict(raw)
+    return config_from_dict(raw, defaults=defaults)
 
 
 def save_config(config: AppConfig, path: str | Path) -> None:
-    """Salva AppConfig atomicamente em YAML UTF-8 legível."""
+    """Atomically saves AppConfig as UTF-8 YAML."""
     cfg_path = Path(path)
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
     rendered = yaml.safe_dump(

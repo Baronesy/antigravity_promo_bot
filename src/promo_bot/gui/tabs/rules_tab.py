@@ -1,4 +1,4 @@
-"""Aba Regras: criar, editar, duplicar, ativar e excluir regras de filtragem."""
+"""Rules tab: create, edit, duplicate, toggle, and delete filtering rules."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from promo_bot.models import FilterRule
 
 
 class RulesTab(ctk.CTkFrame):
-    """Gerenciamento visual das regras de monitoramento (PC Gamer e outros produtos)."""
+    """Visual editor for monitoring rules (PC Gaming Hardware and other products)."""
 
     def __init__(self, master, app) -> None:
         super().__init__(master, fg_color="transparent")
@@ -24,19 +24,19 @@ class RulesTab(ctk.CTkFrame):
         self.grid_columnconfigure(1, weight=2)
         self.grid_rowconfigure(0, weight=1)
 
-        # Painel esquerdo: lista de regras
+        # Left panel: rules list
         left = ctk.CTkFrame(self)
         left.grid(row=0, column=0, sticky="nsew", padx=(6, 4), pady=6)
         left.grid_columnconfigure(0, weight=1)
         left.grid_rowconfigure(2, weight=1)
 
-        ctk.CTkLabel(left, text="Regras Configuradas", font=ctk.CTkFont(size=14, weight="bold")).grid(
+        ctk.CTkLabel(left, text="Configured Rules", font=ctk.CTkFont(size=14, weight="bold")).grid(
             row=0, column=0, sticky="w", padx=10, pady=(8, 4)
         )
 
         self.search_var = ctk.StringVar()
         self.search_var.trace_add("write", lambda *_: self.refresh_list())
-        ctk.CTkEntry(left, textvariable=self.search_var, placeholder_text="Filtrar regras...").grid(
+        ctk.CTkEntry(left, textvariable=self.search_var, placeholder_text="Filter rules...").grid(
             row=1, column=0, sticky="ew", padx=8, pady=(0, 6)
         )
 
@@ -46,23 +46,23 @@ class RulesTab(ctk.CTkFrame):
 
         btn_bar = ctk.CTkFrame(left, fg_color="transparent")
         btn_bar.grid(row=3, column=0, sticky="ew", padx=6, pady=6)
-        ctk.CTkButton(btn_bar, text="+ Nova Regra", width=110, command=self._new_rule).pack(side="left", padx=3)
-        ctk.CTkButton(btn_bar, text="Duplicar", width=85, command=self._duplicate_rule).pack(side="left", padx=3)
+        ctk.CTkButton(btn_bar, text="+ New Rule", width=110, command=self._new_rule).pack(side="left", padx=3)
+        ctk.CTkButton(btn_bar, text="Duplicate", width=85, command=self._duplicate_rule).pack(side="left", padx=3)
         ctk.CTkButton(
-            btn_bar, text="Excluir", width=80, fg_color="#b71c1c", hover_color="#7f0000", command=self._delete_rule
+            btn_bar, text="Delete", width=80, fg_color="#b71c1c", hover_color="#7f0000", command=self._delete_rule
         ).pack(side="right", padx=3)
 
-        # Painel direito: formulário de edição
+        # Right panel: rule editor form
         right = ctk.CTkScrollableFrame(self)
         right.grid(row=0, column=1, sticky="nsew", padx=(4, 6), pady=6)
         right.grid_columnconfigure(1, weight=1)
 
-        ctk.CTkLabel(right, text="Editar Regra Selecionada", font=ctk.CTkFont(size=14, weight="bold")).grid(
+        ctk.CTkLabel(right, text="Edit Selected Rule", font=ctk.CTkFont(size=14, weight="bold")).grid(
             row=0, column=0, columnspan=2, sticky="w", padx=10, pady=(8, 8)
         )
 
         self.var_enabled = ctk.BooleanVar(value=True)
-        ctk.CTkSwitch(right, text="Regra Ativa", variable=self.var_enabled).grid(
+        ctk.CTkSwitch(right, text="Rule Enabled", variable=self.var_enabled).grid(
             row=1, column=0, columnspan=2, sticky="w", padx=10, pady=4
         )
 
@@ -79,16 +79,16 @@ class RulesTab(ctk.CTkFrame):
         self.var_require_price = ctk.BooleanVar(value=True)
 
         fields = [
-            ("Nome da regra:", self.var_name, "Ex.: Placas de Vídeo RTX"),
-            ("ID único:", self.var_id, "Ex.: gpu_rtx"),
-            ("Categoria:", self.var_category, "Ex.: Hardware PC Gamer ou Outros Produtos"),
-            ("Fontes (opcional, vírgula):", self.var_sources, "Vazio = monitora todas as fontes ativas"),
-            ("Qualquer palavra (vírgula):", self.var_any_kw, "Ex.: rtx 4060, rtx 4070, air fryer"),
-            ("Todas obrigatórias (vírgula):", self.var_all_kw, "Opcional: exige todas no título"),
-            ("Excluir termos (vírgula):", self.var_excl_kw, "Ex.: notebook, laptop, cabo, usado"),
-            ("Preço mínimo (R$):", self.var_min_price, "Opcional (ex.: 500)"),
-            ("Preço máximo (R$):", self.var_max_price, "Opcional (ex.: 3500)"),
-            ("Desconto mínimo (%):", self.var_min_disc, "Opcional (ex.: 15)"),
+            ("Rule name:", self.var_name, "e.g. NVIDIA RTX GPUs"),
+            ("Unique ID:", self.var_id, "e.g. gpu_rtx"),
+            ("Category:", self.var_category, "e.g. PC Gaming Hardware or Other Products"),
+            ("Sources (optional, CSV):", self.var_sources, "Empty = monitor all enabled sources"),
+            ("Any keywords (CSV):", self.var_any_kw, "e.g. rtx 5060, rtx 5070, air fryer"),
+            ("All required keywords (CSV):", self.var_all_kw, "Optional: require all terms in title"),
+            ("Exclude keywords (CSV):", self.var_excl_kw, "e.g. notebook, laptop, cabo, usado"),
+            ("Min price (R$):", self.var_min_price, "Optional (e.g. 500)"),
+            ("Max price (R$):", self.var_max_price, "Optional (e.g. 3000)"),
+            ("Min discount (%):", self.var_min_disc, "Optional (e.g. 15)"),
         ]
 
         row_idx = 2
@@ -101,14 +101,14 @@ class RulesTab(ctk.CTkFrame):
 
         ctk.CTkCheckBox(
             right,
-            text="Exigir preço conhecido quando houver faixa min/max",
+            text="Require known price when min/max price bounds are set",
             variable=self.var_require_price,
         ).grid(row=row_idx, column=0, columnspan=2, sticky="w", padx=10, pady=8)
         row_idx += 1
 
         ctk.CTkButton(
             right,
-            text="💾 Salvar Regra em targets.yaml",
+            text="💾 Save Rule to targets.yaml",
             fg_color="#2e7d32",
             hover_color="#1b5e20",
             command=self._save_current_rule,
@@ -130,7 +130,7 @@ class RulesTab(ctk.CTkFrame):
             card.grid_columnconfigure(0, weight=1)
 
             status_icon = "✅" if rule.enabled else "⏸"
-            price_txt = f"≤ R$ {rule.max_price:g}" if rule.max_price else "sem teto"
+            price_txt = f"≤ R$ {rule.max_price:g}" if rule.max_price else "no cap"
             btn = ctk.CTkButton(
                 card,
                 text=f"{status_icon} {rule.name}\n[{rule.category} • {price_txt}]",
@@ -164,17 +164,17 @@ class RulesTab(ctk.CTkFrame):
     def _new_rule(self) -> None:
         existing_ids = {r.id for r in self.app.config_data.rules}
         idx = len(self.app.config_data.rules) + 1
-        new_id = f"regra_{idx}"
+        new_id = f"rule_{idx}"
         while new_id in existing_ids:
             idx += 1
-            new_id = f"regra_{idx}"
+            new_id = f"rule_{idx}"
 
         new_rule = FilterRule(
             id=new_id,
-            name="Nova Regra",
-            category="Outros Produtos",
+            name="New Rule",
+            category="Other Products",
             enabled=True,
-            any_keywords=["palavra chave"],
+            any_keywords=["keyword"],
             max_price=500.0,
         )
         self.app.config_data.rules.append(new_rule)
@@ -186,14 +186,14 @@ class RulesTab(ctk.CTkFrame):
             return
         src = self.app.config_data.rules[self._selected_index]
         existing_ids = {r.id for r in self.app.config_data.rules}
-        new_id = f"{src.id}_copia"
+        new_id = f"{src.id}_copy"
         n = 2
         while new_id in existing_ids:
-            new_id = f"{src.id}_copia_{n}"
+            new_id = f"{src.id}_copy_{n}"
             n += 1
         copy_rule = FilterRule(
             id=new_id,
-            name=f"{src.name} (Cópia)",
+            name=f"{src.name} (Copy)",
             category=src.category,
             enabled=src.enabled,
             sources=list(src.sources),
@@ -213,7 +213,7 @@ class RulesTab(ctk.CTkFrame):
         if self._selected_index is None:
             return
         rule = self.app.config_data.rules[self._selected_index]
-        if not messagebox.askyesno("Excluir Regra", f"Remover a regra '{rule.name}'?"):
+        if not messagebox.askyesno("Delete Rule", f"Delete rule '{rule.name}'?"):
             return
         del self.app.config_data.rules[self._selected_index]
         self._selected_index = 0 if self.app.config_data.rules else None
@@ -228,13 +228,13 @@ class RulesTab(ctk.CTkFrame):
             return
         name = self.var_name.get().strip()
         if not name:
-            messagebox.showwarning("Validação", "Informe o nome da regra.")
+            messagebox.showwarning("Validation Error", "Please enter a rule name.")
             return
 
         rule_id = self.var_id.get().strip() or slugify_rule_id(name)
         for idx, other in enumerate(self.app.config_data.rules):
             if idx != self._selected_index and other.id == rule_id:
-                messagebox.showwarning("Validação", f"Já existe outra regra com ID '{rule_id}'.")
+                messagebox.showwarning("Validation Error", f"Another rule already uses ID '{rule_id}'.")
                 return
 
         try:
@@ -242,13 +242,13 @@ class RulesTab(ctk.CTkFrame):
             max_p = parse_optional_float_entry(self.var_max_price.get())
             min_d = parse_optional_float_entry(self.var_min_disc.get())
         except ValueError:
-            messagebox.showwarning("Validação", "Preços e desconto mínimo devem ser numéricos.")
+            messagebox.showwarning("Validation Error", "Prices and minimum discount must be numeric.")
             return
 
         self.app.config_data.rules[self._selected_index] = FilterRule(
             id=rule_id,
             name=name,
-            category=self.var_category.get().strip() or "Geral",
+            category=self.var_category.get().strip() or "General",
             enabled=bool(self.var_enabled.get()),
             sources=parse_csv_keywords(self.var_sources.get()),
             any_keywords=parse_csv_keywords(self.var_any_kw.get()),
@@ -261,4 +261,4 @@ class RulesTab(ctk.CTkFrame):
         )
         self.app.persist_config()
         self.refresh_list()
-        messagebox.showinfo("Salvo", f"Regra '{name}' salva em config/targets.yaml!")
+        messagebox.showinfo("Saved", f"Rule '{name}' saved to config/targets.yaml!")

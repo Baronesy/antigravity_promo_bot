@@ -1,4 +1,4 @@
-"""Aba Fontes: gerenciar coletores híbridos e testar fontes individualmente."""
+"""Sources tab: manage deal collectors and test individual sources live."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from promo_bot.models import SourceConfig
 
 
 class SourcesTab(ctk.CTkFrame):
-    """Gerenciamento de fontes (KaBuM!, Promobit, Pelando, RSS, JSON, HTML, Fixture)."""
+    """Visual management for deal sources (KaBuM, MeuPC, Telegram channels, Promobit, Pelando, RSS, JSON, HTML)."""
 
     def __init__(self, master, app) -> None:
         super().__init__(master, fg_color="transparent")
@@ -30,7 +30,7 @@ class SourcesTab(ctk.CTkFrame):
         left.grid_columnconfigure(0, weight=1)
         left.grid_rowconfigure(1, weight=1)
 
-        ctk.CTkLabel(left, text="Fontes de Coleta", font=ctk.CTkFont(size=14, weight="bold")).grid(
+        ctk.CTkLabel(left, text="Deal Sources", font=ctk.CTkFont(size=14, weight="bold")).grid(
             row=0, column=0, sticky="w", padx=10, pady=(8, 4)
         )
 
@@ -40,9 +40,9 @@ class SourcesTab(ctk.CTkFrame):
 
         btns = ctk.CTkFrame(left, fg_color="transparent")
         btns.grid(row=2, column=0, sticky="ew", padx=6, pady=6)
-        ctk.CTkButton(btns, text="+ Nova Fonte", width=110, command=self._new_source).pack(side="left", padx=3)
+        ctk.CTkButton(btns, text="+ New Source", width=110, command=self._new_source).pack(side="left", padx=3)
         ctk.CTkButton(
-            btns, text="Excluir", width=85, fg_color="#b71c1c", hover_color="#7f0000", command=self._delete_source
+            btns, text="Delete", width=85, fg_color="#b71c1c", hover_color="#7f0000", command=self._delete_source
         ).pack(side="right", padx=3)
 
         right = ctk.CTkFrame(self)
@@ -50,30 +50,30 @@ class SourcesTab(ctk.CTkFrame):
         right.grid_columnconfigure(1, weight=1)
         right.grid_rowconfigure(5, weight=1)
 
-        ctk.CTkLabel(right, text="Configurar Fonte", font=ctk.CTkFont(size=14, weight="bold")).grid(
+        ctk.CTkLabel(right, text="Configure Source", font=ctk.CTkFont(size=14, weight="bold")).grid(
             row=0, column=0, columnspan=2, sticky="w", padx=10, pady=(8, 8)
         )
 
         self.var_enabled = ctk.BooleanVar(value=True)
-        ctk.CTkSwitch(right, text="Fonte Ativa", variable=self.var_enabled).grid(
+        ctk.CTkSwitch(right, text="Source Enabled", variable=self.var_enabled).grid(
             row=1, column=0, columnspan=2, sticky="w", padx=10, pady=4
         )
 
         self.var_name = ctk.StringVar()
-        ctk.CTkLabel(right, text="Nome único:").grid(row=2, column=0, sticky="w", padx=10, pady=4)
+        ctk.CTkLabel(right, text="Unique name:").grid(row=2, column=0, sticky="w", padx=10, pady=4)
         ctk.CTkEntry(right, textvariable=self.var_name).grid(row=2, column=1, sticky="ew", padx=10, pady=4)
 
         self.var_type = ctk.StringVar(value="promobit")
-        ctk.CTkLabel(right, text="Tipo de coletor:").grid(row=3, column=0, sticky="w", padx=10, pady=4)
+        ctk.CTkLabel(right, text="Collector type:").grid(row=3, column=0, sticky="w", padx=10, pady=4)
         ctk.CTkOptionMenu(right, variable=self.var_type, values=list(SUPPORTED_SOURCE_TYPES)).grid(
             row=3, column=1, sticky="w", padx=10, pady=4
         )
 
-        ctk.CTkLabel(right, text="Parâmetros (JSON):").grid(row=4, column=0, sticky="nw", padx=10, pady=4)
+        ctk.CTkLabel(right, text="Parameters (JSON):").grid(row=4, column=0, sticky="nw", padx=10, pady=4)
         self.params_box = ctk.CTkTextbox(right, height=130)
         self.params_box.grid(row=4, column=1, sticky="ew", padx=10, pady=4)
 
-        ctk.CTkLabel(right, text="Resultado do Teste:").grid(row=5, column=0, sticky="nw", padx=10, pady=4)
+        ctk.CTkLabel(right, text="Test Output:").grid(row=5, column=0, sticky="nw", padx=10, pady=4)
         self.test_output = ctk.CTkTextbox(right, height=130, state="disabled")
         self.test_output.grid(row=5, column=1, sticky="nsew", padx=10, pady=4)
 
@@ -81,14 +81,14 @@ class SourcesTab(ctk.CTkFrame):
         actions.grid(row=6, column=0, columnspan=2, sticky="ew", padx=10, pady=10)
         ctk.CTkButton(
             actions,
-            text="💾 Salvar Fonte",
+            text="💾 Save Source",
             fg_color="#2e7d32",
             hover_color="#1b5e20",
             command=self._save_current_source,
         ).pack(side="left", padx=(0, 8))
         self.btn_test = ctk.CTkButton(
             actions,
-            text="🔍 Testar Fonte Selecionada",
+            text="🔍 Test Selected Source",
             command=self._test_selected_source,
         )
         self.btn_test.pack(side="left")
@@ -128,15 +128,15 @@ class SourcesTab(ctk.CTkFrame):
     def _build_from_form(self) -> SourceConfig | None:
         name = self.var_name.get().strip()
         if not name:
-            messagebox.showwarning("Validação", "Informe o nome da fonte.")
+            messagebox.showwarning("Validation Error", "Please enter a source name.")
             return None
         try:
             raw_params = self.params_box.get("1.0", "end").strip() or "{}"
             params = json.loads(raw_params)
             if not isinstance(params, dict):
-                raise ValueError("Parâmetros devem ser um objeto JSON.")
+                raise ValueError("Parameters must be a JSON object.")
         except Exception as exc:
-            messagebox.showwarning("JSON inválido", f"Corrija o campo Parâmetros (JSON):\n{exc}")
+            messagebox.showwarning("Invalid JSON", f"Please fix the Parameters (JSON) field:\n{exc}")
             return None
         return SourceConfig(
             name=name,
@@ -148,10 +148,10 @@ class SourcesTab(ctk.CTkFrame):
     def _new_source(self) -> None:
         existing = {s.name for s in self.app.config_data.sources}
         n = len(existing) + 1
-        name = f"nova_fonte_{n}"
+        name = f"new_source_{n}"
         while name in existing:
             n += 1
-            name = f"nova_fonte_{n}"
+            name = f"new_source_{n}"
         self.app.config_data.sources.append(
             SourceConfig(name=name, type="rss", enabled=True, params={"url": "https://example.com/feed.xml"})
         )
@@ -162,7 +162,7 @@ class SourcesTab(ctk.CTkFrame):
         if self._selected_index is None:
             return
         src = self.app.config_data.sources[self._selected_index]
-        if not messagebox.askyesno("Excluir Fonte", f"Remover a fonte '{src.name}'?"):
+        if not messagebox.askyesno("Delete Source", f"Delete source '{src.name}'?"):
             return
         del self.app.config_data.sources[self._selected_index]
         self._selected_index = 0 if self.app.config_data.sources else None
@@ -180,18 +180,18 @@ class SourcesTab(ctk.CTkFrame):
             return
         for idx, other in enumerate(self.app.config_data.sources):
             if idx != self._selected_index and other.name == built.name:
-                messagebox.showwarning("Validação", f"Já existe fonte com nome '{built.name}'.")
+                messagebox.showwarning("Validation Error", f"A source named '{built.name}' already exists.")
                 return
         self.app.config_data.sources[self._selected_index] = built
         self.app.persist_config()
         self.refresh_list()
-        messagebox.showinfo("Salvo", f"Fonte '{built.name}' salva!")
+        messagebox.showinfo("Saved", f"Source '{built.name}' saved!")
 
     def _test_selected_source(self) -> None:
         built = self._build_from_form()
         if not built:
             return
-        self.set_test_output("Testando fonte em segundo plano...")
+        self.set_test_output("Testing source in background...")
         self.btn_test.configure(state="disabled")
         self.app.test_single_source(built)
 

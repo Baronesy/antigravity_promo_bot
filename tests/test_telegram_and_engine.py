@@ -30,7 +30,7 @@ def test_format_offer_html_escapes_special_chars_and_shows_price_drop():
     )
     assert format_brl_currency(1799.90) == "R$ 1.799,90"
     msg = format_offer_html(matched)
-    assert "Queda de Preço Detectada" in msg
+    assert "Price Drop Detected" in msg
     assert "&lt;8GB&gt; &amp;" in msg
     assert "PROMO&lt;10&gt;" in msg
     assert "R$ 1.799,90" in msg

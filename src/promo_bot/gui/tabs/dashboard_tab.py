@@ -1,4 +1,4 @@
-"""Aba Painel: execução manual, simulação, resumo e log ao vivo."""
+"""Dashboard tab: manual run, dry-run, auto-monitor, metrics, deals list, and live log."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from promo_bot.notifiers.base import format_brl_currency
 
 
 class DashboardTab(ctk.CTkFrame):
-    """Painel principal de operação e visualização de ofertas encontradas."""
+    """Main operational dashboard for running checks and inspecting matched deals."""
 
     def __init__(self, master, app) -> None:
         super().__init__(master, fg_color="transparent")
@@ -27,7 +27,7 @@ class DashboardTab(ctk.CTkFrame):
 
         self.btn_run_live = ctk.CTkButton(
             actions,
-            text="▶ Executar Agora (Ao Vivo)",
+            text="▶ Run Now (Live)",
             fg_color="#1f6aa5",
             command=lambda: self.app.start_cycle(dry_run=False, use_fixture=False),
         )
@@ -35,7 +35,7 @@ class DashboardTab(ctk.CTkFrame):
 
         self.btn_dry_run = ctk.CTkButton(
             actions,
-            text="🧪 Simular (Dry-Run)",
+            text="🧪 Dry-Run",
             fg_color="#2e7d32",
             hover_color="#1b5e20",
             command=lambda: self.app.start_cycle(dry_run=True, use_fixture=False),
@@ -44,7 +44,7 @@ class DashboardTab(ctk.CTkFrame):
 
         self.btn_fixture = ctk.CTkButton(
             actions,
-            text="📦 Rodar com Fixture",
+            text="📦 Run Fixture",
             fg_color="#5c6bc0",
             command=lambda: self.app.start_cycle(dry_run=True, use_fixture=True),
         )
@@ -52,15 +52,24 @@ class DashboardTab(ctk.CTkFrame):
 
         self.btn_test_tg = ctk.CTkButton(
             actions,
-            text="📨 Alerta de Teste",
+            text="📨 Test Alert",
             fg_color="#6d4c41",
             command=self.app.send_test_telegram,
         )
         self.btn_test_tg.pack(side="left", padx=6, pady=8)
 
+        self.var_auto_monitor = ctk.BooleanVar(value=self.app.parameters.auto_run_in_gui)
+        self.auto_switch = ctk.CTkSwitch(
+            actions,
+            text=f"Auto-Monitor ({self.app.parameters.search_interval_minutes}m)",
+            variable=self.var_auto_monitor,
+            command=self._toggle_auto_monitor,
+        )
+        self.auto_switch.pack(side="left", padx=(10, 6), pady=8)
+
         self.btn_seed = ctk.CTkButton(
             actions,
-            text="👁 Marcar Atuais como Vistas",
+            text="👁 Mark Current Seen",
             fg_color="#546e7a",
             command=lambda: self.app.start_cycle(dry_run=False, seed_baseline=True),
         )
@@ -74,7 +83,7 @@ class DashboardTab(ctk.CTkFrame):
             self.btn_seed,
         ]
 
-        # Cards de métricas
+        # Metric cards
         metrics = ctk.CTkFrame(self)
         metrics.grid(row=1, column=0, sticky="ew", padx=6, pady=4)
         for col in range(6):
@@ -82,12 +91,12 @@ class DashboardTab(ctk.CTkFrame):
 
         self._metric_vars: dict[str, ctk.StringVar] = {}
         cards = [
-            ("sources_ok", "Fontes OK"),
-            ("sources_failed", "Fontes Erro"),
-            ("collected", "Coletadas"),
-            ("matched", "Elegíveis"),
-            ("duplicates", "Duplicadas"),
-            ("sent", "Enviadas"),
+            ("sources_ok", "Sources OK"),
+            ("sources_failed", "Source Errors"),
+            ("collected", "Collected"),
+            ("matched", "Eligible"),
+            ("duplicates", "Duplicates"),
+            ("sent", "Sent"),
         ]
         for idx, (key, label) in enumerate(cards):
             card = ctk.CTkFrame(metrics)
@@ -97,7 +106,7 @@ class DashboardTab(ctk.CTkFrame):
             ctk.CTkLabel(card, text=label, font=ctk.CTkFont(size=11)).pack(pady=(4, 0))
             ctk.CTkLabel(card, textvariable=var, font=ctk.CTkFont(size=18, weight="bold")).pack(pady=(0, 4))
 
-        # Lista de ofertas encontradas
+        # Matched offers list
         offers_box = ctk.CTkFrame(self)
         offers_box.grid(row=2, column=0, sticky="nsew", padx=6, pady=4)
         offers_box.grid_columnconfigure(0, weight=1)
@@ -105,7 +114,7 @@ class DashboardTab(ctk.CTkFrame):
 
         ctk.CTkLabel(
             offers_box,
-            text="Ofertas Elegíveis da Última Execução",
+            text="Eligible Deals from Last Run",
             font=ctk.CTkFont(size=13, weight="bold"),
         ).grid(row=0, column=0, sticky="w", padx=10, pady=(6, 2))
 
@@ -114,11 +123,11 @@ class DashboardTab(ctk.CTkFrame):
         self.offers_scroll.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(
             self.offers_scroll,
-            text="Clique em 'Simular (Dry-Run)' ou 'Rodar com Fixture' para ver ofertas aqui.",
+            text="Click 'Dry-Run' or 'Run Fixture' to preview matching deals here.",
             text_color="gray",
         ).grid(row=0, column=0, sticky="w", padx=6, pady=8)
 
-        # Log ao vivo
+        # Live log console
         log_box = ctk.CTkFrame(self)
         log_box.grid(row=3, column=0, sticky="nsew", padx=6, pady=(4, 6))
         log_box.grid_columnconfigure(0, weight=1)
@@ -126,12 +135,18 @@ class DashboardTab(ctk.CTkFrame):
 
         ctk.CTkLabel(
             log_box,
-            text="Log de Execução ao Vivo",
+            text="Live Execution Log",
             font=ctk.CTkFont(size=13, weight="bold"),
         ).grid(row=0, column=0, sticky="w", padx=10, pady=(6, 2))
 
         self.log_text = ctk.CTkTextbox(log_box, height=140, state="disabled")
         self.log_text.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 8))
+
+    def _toggle_auto_monitor(self) -> None:
+        self.app.set_auto_monitor(bool(self.var_auto_monitor.get()))
+
+    def refresh_auto_monitor_label(self) -> None:
+        self.auto_switch.configure(text=f"Auto-Monitor ({self.app.parameters.search_interval_minutes}m)")
 
     def set_busy(self, busy: bool) -> None:
         state = "disabled" if busy else "normal"
@@ -158,7 +173,7 @@ class DashboardTab(ctk.CTkFrame):
         if not summary.matched_offers:
             ctk.CTkLabel(
                 self.offers_scroll,
-                text="Nenhuma oferta nova elegível nesta execução.",
+                text="No new eligible deals found in this cycle.",
                 text_color="gray",
             ).grid(row=0, column=0, sticky="w", padx=6, pady=8)
             return
@@ -171,17 +186,17 @@ class DashboardTab(ctk.CTkFrame):
             offer = item.offer
             price_str = format_brl_currency(offer.price)
             disc_str = f" (-{offer.discount_percent:g}%)" if offer.discount_percent else ""
-            drop_tag = " [QUEDA DE PREÇO]" if item.is_price_drop else ""
+            drop_tag = " [PRICE DROP]" if item.is_price_drop else ""
             store_str = offer.store or offer.source_name
             rules_str = ", ".join(item.matched_rules)
 
-            text = f"{offer.title}\n{price_str}{disc_str}{drop_tag}  •  {store_str}  •  Regra: {rules_str}"
+            text = f"{offer.title}\n{price_str}{disc_str}{drop_tag}  •  {store_str}  •  Rule: {rules_str}"
             ctk.CTkLabel(row_frame, text=text, justify="left", anchor="w", wraplength=680).grid(
                 row=0, column=0, sticky="w", padx=8, pady=6
             )
             ctk.CTkButton(
                 row_frame,
-                text="Abrir Link",
+                text="Open Link",
                 width=95,
                 command=lambda u=offer.url: webbrowser.open(u),
             ).grid(row=0, column=1, padx=8, pady=6)

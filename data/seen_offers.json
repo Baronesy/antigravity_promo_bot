@@ -1,4 +1,57 @@
 {
-  "items": {},
+  "items": {
+    "fgtec_placas_de_video:102039156f67b3e9": {
+      "first_seen_at": "2026-12-03T23:57:25+00:00",
+      "last_notified_at": "2026-12-03T23:57:25+00:00",
+      "last_price": 3236.41,
+      "offer_id": "fgtec_placas_de_video:102039156f67b3e9",
+      "rules": [
+        "Placas de Vídeo RTX"
+      ],
+      "source_name": "fgtec_placas_de_video",
+      "store": "FGTEC",
+      "title": "Placa de Vídeo INNO3D GeForce RTX 5060 TWIN X2 8GB GDDR7 - N50602-08D7-195071N",
+      "url": "https://www.fgtec.com.br/hardware/placa-de-video/placa-de-video-inno3d-geforce-rtx-5060-twin-x2-8gb-gddr7-n50602-08d7-195071n"
+    },
+    "patoloco_placas_de_video:eec6675aa584eac0": {
+      "first_seen_at": "2026-12-03T23:57:24+00:00",
+      "last_notified_at": "2026-12-03T23:57:24+00:00",
+      "last_price": 3482.12,
+      "offer_id": "patoloco_placas_de_video:eec6675aa584eac0",
+      "rules": [
+        "Placas de Vídeo RTX"
+      ],
+      "source_name": "patoloco_placas_de_video",
+      "store": "Patoloco",
+      "title": "Placa de Vídeo GALAX NVIDIA GeForce RTX 5060 1-Click OC, 8GB, GDDR7, 128-Bits, Ray Tracing, DLSS 4 - 56NSN8MDDXBO",
+      "url": "https://patoloco.com.br/placa-de-video-galax-nvidia-geforce-rtx-5060-1-click-oc-8gb-gddr7-128-bits-ray-tracing-dlss-4-56nsn8mddxbo"
+    },
+    "tg:guigapromos/38189": {
+      "first_seen_at": "2026-12-03T23:57:26+00:00",
+      "last_notified_at": "2026-12-03T23:57:26+00:00",
+      "last_price": 3159.0,
+      "offer_id": "tg:guigapromos/38189",
+      "rules": [
+        "Placas de Vídeo RTX"
+      ],
+      "source_name": "tg_guigapromos",
+      "store": "Terabyte",
+      "title": "Placa de Vídeo Zotac Gaming NVIDIA GeForce RTX 5060 Twin Edge OC, 8GB, GDDR7",
+      "url": "https://www.terabyteshop.com.br/produto/43745/placa-de-video-zotac-gaming-nvidia-geforce-rtx-5060-twin-edge-oc-8gb-gddr7-dlss-ray-tracing-zt-b50600h-10a?p=714486"
+    },
+    "tg:ofertagpu/8523": {
+      "first_seen_at": "2026-12-03T23:57:27+00:00",
+      "last_notified_at": "2026-12-03T23:57:27+00:00",
+      "last_price": 3219.0,
+      "offer_id": "tg:ofertagpu/8523",
+      "rules": [
+        "Placas de Vídeo RTX"
+      ],
+      "source_name": "tg_ofertagpu",
+      "store": "Quero Placa de Vídeo!!!",
+      "title": "Placa de Vídeo NVIDIA GeForce MSI RTX 5060 8GB GDDR7 128BITS SHADOW 2X OC - 912-V537-037",
+      "url": "https://s.shopee.com.br/7VIQZMt6mN"
+    }
+  },
   "version": 1
 }

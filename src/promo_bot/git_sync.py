@@ -1,4 +1,4 @@
-"""Sincronização Git e GitHub Secrets integrada (usada pela GUI e utilitários)."""
+"""Git and GitHub Secrets synchronization helpers (used by GUI and CLI)."""
 
 from __future__ import annotations
 
@@ -9,10 +9,12 @@ import subprocess
 
 from promo_bot.state import SeenOffersStore, merge_state_dicts
 
+_WORKFLOW_REL_PATH = ".github/workflows/monitor.yml"
+
 
 @dataclass(slots=True)
 class SyncStatus:
-    """Estado resumido do repositório Git e CLI gh."""
+    """Summary of local Git repository and GitHub CLI authentication status."""
 
     is_git_repo: bool
     branch: str = ""
@@ -25,7 +27,7 @@ class SyncStatus:
 
 @dataclass(slots=True)
 class SyncActionResult:
-    """Resultado de uma operação de sincronização Git/GitHub."""
+    """Result of a Git or GitHub synchronization action."""
 
     ok: bool
     message: str
@@ -50,10 +52,10 @@ def _run_cmd(
 
 
 def get_sync_status(repo_dir: str | Path) -> SyncStatus:
-    """Inspeciona se o diretório tem Git, remote origin e gh autenticado."""
+    """Inspects Git repository, remote origin, dirty files, and gh CLI auth status."""
     root = Path(repo_dir)
     if not (root / ".git").exists():
-        return SyncStatus(is_git_repo=False, message="Repositório Git ainda não inicializado.")
+        return SyncStatus(is_git_repo=False, message="Git repository is not initialized yet.")
 
     try:
         branch_res = _run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"], root, timeout=10)
@@ -63,7 +65,11 @@ def get_sync_status(repo_dir: str | Path) -> SyncStatus:
         has_remote = rem_res.returncode == 0 and bool(rem_res.stdout.strip())
         remote_url = rem_res.stdout.strip() if has_remote else ""
 
-        dirty_res = _run_cmd(["git", "status", "--porcelain", "config/targets.yaml"], root, timeout=10)
+        dirty_res = _run_cmd(
+            ["git", "status", "--porcelain", "config/targets.yaml", "parameters.py", _WORKFLOW_REL_PATH],
+            root,
+            timeout=10,
+        )
         config_dirty = bool(dirty_res.stdout.strip())
 
         gh_ok = False
@@ -80,23 +86,23 @@ def get_sync_status(repo_dir: str | Path) -> SyncStatus:
             remote_url=remote_url,
             gh_authenticated=gh_ok,
             config_dirty=config_dirty,
-            message="Pronto" if has_remote else "Sem remote 'origin' configurado",
+            message="Ready" if has_remote else "No 'origin' remote configured",
         )
     except Exception as exc:
-        return SyncStatus(is_git_repo=True, message=f"Erro ao verificar Git: {exc}")
+        return SyncStatus(is_git_repo=True, message=f"Error checking Git status: {exc}")
 
 
 def pull_and_merge_state(
     repo_dir: str | Path,
     state_rel_path: str = "data/seen_offers.json",
 ) -> SyncActionResult:
-    """Puxa atualizações da nuvem fazendo merge seguro em JSON para data/seen_offers.json."""
+    """Pulls remote updates while performing a conflict-free JSON merge on seen_offers.json."""
     root = Path(repo_dir)
     status = get_sync_status(root)
     if not status.is_git_repo:
-        return SyncActionResult(False, "Repositório Git ainda não inicializado.")
+        return SyncActionResult(False, "Git repository is not initialized yet.")
     if not status.has_remote:
-        return SyncActionResult(False, "Remote 'origin' ainda não configurado no GitHub.")
+        return SyncActionResult(False, "GitHub remote 'origin' is not configured yet.")
 
     state_file = root / state_rel_path
     local_raw: str | None = state_file.read_text(encoding="utf-8") if state_file.exists() else None
@@ -116,9 +122,9 @@ def pull_and_merge_state(
     try:
         fetch_res = _run_cmd(["git", "fetch", "origin"], root, timeout=30)
         if fetch_res.returncode != 0:
-            return SyncActionResult(False, f"Falha no git fetch: {fetch_res.stderr.strip() or fetch_res.stdout.strip()}")
+            return SyncActionResult(False, f"git fetch failed: {fetch_res.stderr.strip() or fetch_res.stdout.strip()}")
 
-        # Evita conflito em seen_offers.json restaurando temporariamente a cópia HEAD antes do pull --rebase
+        # Temporarily restore HEAD copy of seen_offers.json to avoid rebase conflicts
         _run_cmd(["git", "checkout", "--", state_rel_path], root, timeout=10)
         checked_out = True
 
@@ -127,7 +133,7 @@ def pull_and_merge_state(
         if pull_res.returncode != 0:
             _run_cmd(["git", "rebase", "--abort"], root, timeout=10)
             _restore_local()
-            return SyncActionResult(False, f"Falha no git pull: {pull_res.stderr.strip() or pull_res.stdout.strip()}")
+            return SyncActionResult(False, f"git pull failed: {pull_res.stderr.strip() or pull_res.stdout.strip()}")
 
         remote_data: dict = {"version": 1, "items": {}}
         if state_file.exists():
@@ -142,11 +148,11 @@ def pull_and_merge_state(
         store.save()
 
         count = len(store._items)
-        return SyncActionResult(True, f"Histórico sincronizado com sucesso ({count} itens no total).")
+        return SyncActionResult(True, f"Cloud history synced successfully ({count} total items).")
     except Exception as exc:
         if checked_out:
             _restore_local()
-        return SyncActionResult(False, f"Erro ao sincronizar histórico: {exc}")
+        return SyncActionResult(False, f"Error syncing history: {exc}")
 
 
 def publish_config(
@@ -155,13 +161,13 @@ def publish_config(
     state_rel_path: str = "data/seen_offers.json",
     include_state: bool = False,
 ) -> SyncActionResult:
-    """Sincroniza estado remoto, commita config/targets.yaml (se alterado) e faz git push."""
+    """Syncs remote state, commits targets/parameters/workflow changes, and pushes to GitHub."""
     root = Path(repo_dir)
     status = get_sync_status(root)
     if not status.is_git_repo:
-        return SyncActionResult(False, "Repositório Git ainda não inicializado.")
+        return SyncActionResult(False, "Git repository is not initialized yet.")
     if not status.has_remote:
-        return SyncActionResult(False, "Remote 'origin' ainda não configurado no GitHub.")
+        return SyncActionResult(False, "GitHub remote 'origin' is not configured yet.")
 
     pull_res = pull_and_merge_state(root, state_rel_path=state_rel_path)
     if not pull_res.ok:
@@ -169,41 +175,45 @@ def publish_config(
 
     try:
         files_to_stage = [config_rel_path]
+        if (root / "parameters.py").exists():
+            files_to_stage.append("parameters.py")
+        if (root / _WORKFLOW_REL_PATH).exists():
+            files_to_stage.append(_WORKFLOW_REL_PATH)
         if include_state:
             files_to_stage.append(state_rel_path)
 
         add_res = _run_cmd(["git", "add", *files_to_stage], root, timeout=15)
         if add_res.returncode != 0:
-            return SyncActionResult(False, f"Erro no git add: {add_res.stderr.strip()}")
+            return SyncActionResult(False, f"git add failed: {add_res.stderr.strip()}")
 
         diff_res = _run_cmd(["git", "diff", "--cached", "--quiet"], root, timeout=10)
         if diff_res.returncode == 0:
-            return SyncActionResult(True, "Nenhuma alteração pendente para publicar no GitHub.")
+            return SyncActionResult(True, "No pending changes to publish to GitHub.")
 
         commit_res = _run_cmd(
-            ["git", "commit", "-m", "chore: update targets config via GUI"],
+            ["git", "commit", "-m", "chore: update config and parameters via GUI"],
             root,
             timeout=20,
         )
         if commit_res.returncode != 0:
-            return SyncActionResult(False, f"Erro no git commit: {commit_res.stderr.strip() or commit_res.stdout.strip()}")
+            return SyncActionResult(False, f"git commit failed: {commit_res.stderr.strip() or commit_res.stdout.strip()}")
 
         branch = status.branch or "main"
         push_res = _run_cmd(["git", "push", "origin", branch], root, timeout=45)
         if push_res.returncode != 0:
-            return SyncActionResult(False, f"Erro no git push: {push_res.stderr.strip() or push_res.stdout.strip()}")
+            return SyncActionResult(False, f"git push failed: {push_res.stderr.strip() or push_res.stdout.strip()}")
 
-        return SyncActionResult(True, "Regras publicadas no GitHub com sucesso!")
+        return SyncActionResult(True, "Configuration and parameters published to GitHub!")
     except Exception as exc:
-        return SyncActionResult(False, f"Erro ao publicar no GitHub: {exc}")
+        return SyncActionResult(False, f"Error publishing to GitHub: {exc}")
 
 
 def sync_telegram_secrets(repo_dir: str | Path, bot_token: str, chat_id: str) -> SyncActionResult:
-    """Envia TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID ao cofre do GitHub Actions via stdin."""
+    """Uploads TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID to GitHub Actions Secrets via stdin."""
     token = (bot_token or "").strip()
     cid = (chat_id or "").strip()
     if not token or not cid:
-        return SyncActionResult(False, "Preencha TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID antes de enviar.")
+        return SyncActionResult(False, "Fill in TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID first.")
 
     root = Path(repo_dir)
     try:
@@ -220,10 +230,10 @@ def sync_telegram_secrets(repo_dir: str | Path, bot_token: str, chat_id: str) ->
             )
             if res.returncode != 0:
                 err = (res.stderr or res.stdout or "").replace(token, "[REDACTED]").strip()
-                return SyncActionResult(False, f"Falha ao gravar secret {name}: {err or 'erro desconhecido'}")
-        return SyncActionResult(True, "Segredos do Telegram enviados ao GitHub Actions com segurança!")
+                return SyncActionResult(False, f"Failed to set secret {name}: {err or 'unknown error'}")
+        return SyncActionResult(True, "Telegram secrets uploaded to GitHub Actions!")
     except FileNotFoundError:
-        return SyncActionResult(False, "GitHub CLI (gh) não encontrado no PATH.")
+        return SyncActionResult(False, "GitHub CLI (gh) not found in PATH.")
     except Exception as exc:
         safe = str(exc).replace(token, "[REDACTED]")
-        return SyncActionResult(False, f"Erro ao enviar secrets: {safe}")
+        return SyncActionResult(False, f"Error uploading secrets: {safe}")

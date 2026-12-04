@@ -1,4 +1,4 @@
-"""Atalho raiz para abrir a interface gráfica do Bot Monitor de Promoções."""
+"""Root launcher script for the Promo Monitor Bot desktop GUI."""
 
 from pathlib import Path
 from promo_bot.gui.app import launch_gui

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "promo-bot"
 version = "0.1.0"
-description = "Monitor de promoções com foco em Hardware PC Gamer e suporte genérico, notificações Telegram, GUI CustomTkinter e GitHub Actions."
+description = "Deal monitor bot focused on PC Gaming Hardware with generic product rules, Telegram alerts, CustomTkinter GUI, and GitHub Actions automation."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

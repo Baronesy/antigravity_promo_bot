@@ -1,4 +1,4 @@
-"""Notificador oficial via Telegram Bot API."""
+"""Official Telegram Bot API notifier."""
 
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ def detect_telegram_chat_id(
     timeout: int = 10,
     session: requests.Session | None = None,
 ) -> list[dict[str, str]]:
-    """Consulta getUpdates para listar chats recentes que enviaram mensagem/start ao bot."""
+    """Queries Telegram getUpdates to list recent chats that messaged the bot."""
     token = (bot_token or "").strip()
     if not token:
-        raise ValueError("Informe o TELEGRAM_BOT_TOKEN antes de detectar o Chat ID.")
+        raise ValueError("Enter TELEGRAM_BOT_TOKEN before detecting Chat ID.")
 
     http = session or build_http_session(retries=1)
     url = f"https://api.telegram.org/bot{token}/getUpdates"
@@ -33,10 +33,10 @@ def detect_telegram_chat_id(
         payload = resp.json()
     except Exception as exc:
         safe_msg = redact_secrets(str(exc), [token])
-        raise NotificationError(f"Falha ao consultar getUpdates do Telegram: {safe_msg}") from None
+        raise NotificationError(f"Failed to query Telegram getUpdates: {safe_msg}") from None
 
     if not payload.get("ok"):
-        raise NotificationError("API do Telegram retornou erro ao consultar getUpdates.")
+        raise NotificationError("Telegram API returned an error when querying getUpdates.")
 
     found: dict[str, dict[str, str]] = {}
     for update in payload.get("result") or []:
@@ -65,7 +65,7 @@ def detect_telegram_chat_id(
 
 
 class TelegramNotifier(BaseNotifier):
-    """Envia mensagens HTML via Telegram Bot API com proteção contra vazamento de token."""
+    """Sends HTML-formatted messages through Telegram Bot API with token redaction."""
 
     def __init__(
         self,
@@ -73,14 +73,18 @@ class TelegramNotifier(BaseNotifier):
         chat_id: str,
         timeout: int = 15,
         min_interval_seconds: float = 0.5,
+        retry_max_wait_seconds: int = 30,
+        disable_web_page_preview: bool = False,
         session: requests.Session | None = None,
     ) -> None:
         self._bot_token = (bot_token or "").strip()
         self._chat_id = (chat_id or "").strip()
         if not self._bot_token or not self._chat_id:
-            raise ValueError("TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID são obrigatórios.")
+            raise ValueError("TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are required.")
         self._timeout = timeout
         self._min_interval = max(0.0, float(min_interval_seconds))
+        self._retry_max_wait = max(0, int(retry_max_wait_seconds))
+        self._disable_preview = bool(disable_web_page_preview)
         self._session = session or build_http_session(retries=1)
         self._last_sent_at: float = 0.0
 
@@ -94,7 +98,7 @@ class TelegramNotifier(BaseNotifier):
             "chat_id": self._chat_id,
             "text": text_html,
             "parse_mode": "HTML",
-            "disable_web_page_preview": False,
+            "disable_web_page_preview": self._disable_preview,
         }
 
         for attempt in range(2):
@@ -106,23 +110,23 @@ class TelegramNotifier(BaseNotifier):
                         retry_after = int(resp.json().get("parameters", {}).get("retry_after", 1))
                     except Exception:
                         retry_after = 1
-                    logger.warning("Telegram retornou 429; aguardando %ss...", retry_after)
-                    time.sleep(min(max(retry_after, 0), 30))
+                    logger.warning("Telegram returned HTTP 429; waiting %ss...", retry_after)
+                    time.sleep(min(max(retry_after, 0), self._retry_max_wait))
                     continue
 
                 resp.raise_for_status()
                 data = resp.json()
                 if not data.get("ok", False):
-                    desc = redact_secrets(str(data.get("description") or "erro desconhecido"), [self._bot_token])
-                    raise NotificationError(f"Telegram recusou mensagem: {desc}")
+                    desc = redact_secrets(str(data.get("description") or "unknown error"), [self._bot_token])
+                    raise NotificationError(f"Telegram rejected message: {desc}")
                 self._last_sent_at = time.monotonic()
                 return
             except NotificationError:
                 raise
             except Exception as exc:
                 safe_msg = redact_secrets(str(exc), [self._bot_token])
-                logger.error("Erro ao enviar mensagem para o Telegram: %s", safe_msg)
-                raise NotificationError(f"Falha ao enviar para o Telegram: {safe_msg}") from None
+                logger.error("Failed to send Telegram message: %s", safe_msg)
+                raise NotificationError(f"Failed to send Telegram alert: {safe_msg}") from None
 
     def send_offer(self, matched: MatchedOffer) -> None:
         self._post_message(format_offer_html(matched))
@@ -132,6 +136,6 @@ class TelegramNotifier(BaseNotifier):
 
     def send_test_message(self) -> None:
         self._post_message(
-            "✅ <b>Bot Monitor de Promoções</b>\n"
-            "Conexão com o Telegram validada com sucesso! Seus alertas aparecerão aqui."
+            "✅ <b>Promo Monitor Bot</b>\n"
+            "Telegram connection verified! Your deal alerts will appear here."
         )

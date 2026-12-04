@@ -1,4 +1,4 @@
-"""Coletor para Pelando via HTML SSR (recentes e busca)."""
+"""Collector for Pelando via SSR HTML (/recentes and /busca/{query})."""
 
 from __future__ import annotations
 
@@ -15,14 +15,14 @@ _STORE_RE = re.compile(r"Vendido por\s*\|\s*([^|]+)", re.IGNORECASE)
 
 
 def _find_card_container(anchor: Tag) -> Tag:
-    """Sobe na árvore DOM até encontrar o card da oferta contendo o preço."""
+    """Walks up the DOM until finding the single-deal card container holding the price."""
     current: Tag | None = anchor.parent if isinstance(anchor.parent, Tag) else None
     best = current or anchor
     for _ in range(6):
         if current is None:
             break
         text = current.get_text(" ", strip=True)
-        # Evita subir até o feed inteiro (múltiplos links /d/ distintos)
+        # Stop before walking up into the multi-deal feed wrapper
         distinct_deals = {a.get("href") for a in current.select("a[href*='/d/']") if a.get("href")}
         if len(distinct_deals) > 1:
             break
@@ -34,7 +34,7 @@ def _find_card_container(anchor: Tag) -> Tag:
 
 
 class PelandoCollector(BaseCollector):
-    """Coleta promoções do Pelando via /recentes ou /busca/{query}."""
+    """Collects deals from Pelando via recent feed or keyword search."""
 
     BASE_URL = "https://www.pelando.com.br"
 
@@ -45,7 +45,7 @@ class PelandoCollector(BaseCollector):
         elif str(params.get("mode", "recent")).strip().lower() == "search":
             query = str(params.get("query", "")).strip()
             if not query:
-                raise ValueError(f"Fonte '{source.name}' (pelando search) requer parâmetro 'query'.")
+                raise ValueError(f"Source '{source.name}' (pelando search) requires 'query'.")
             target_url = f"{self.BASE_URL}/busca/{quote(query)}"
         else:
             target_url = f"{self.BASE_URL}/recentes"
@@ -77,7 +77,7 @@ class PelandoCollector(BaseCollector):
 
             price = None
             if "R$" in card_pipe:
-                # Extrai a partir do primeiro 'R$' para evitar pegar números do título (ex.: RTX 5060)
+                # Slice from the first 'R$' to avoid capturing model numbers in the title
                 idx = card_pipe.find("R$")
                 price = parse_brl_price(card_pipe[idx:])
 

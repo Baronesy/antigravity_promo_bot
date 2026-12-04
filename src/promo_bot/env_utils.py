@@ -1,4 +1,4 @@
-"""Leitura e gravação segura de credenciais locais em .env."""
+"""Secure local .env credential helpers."""
 
 from __future__ import annotations
 
@@ -8,14 +8,14 @@ from dotenv import dotenv_values, load_dotenv
 
 
 def load_local_env(base_dir: str | Path) -> None:
-    """Carrega variáveis do .env local (sem sobrescrever variáveis já exportadas no ambiente)."""
+    """Loads variables from local .env without overriding already exported env vars."""
     env_path = Path(base_dir) / ".env"
     if env_path.exists():
         load_dotenv(env_path, override=False)
 
 
 def read_telegram_env(base_dir: str | Path) -> tuple[str, str]:
-    """Retorna (bot_token, chat_id) combinando ambiente atual e arquivo .env local."""
+    """Returns (bot_token, chat_id) from current environment or local .env file."""
     env_path = Path(base_dir) / ".env"
     file_vals = dotenv_values(env_path) if env_path.exists() else {}
     token = (os.environ.get("TELEGRAM_BOT_TOKEN") or file_vals.get("TELEGRAM_BOT_TOKEN") or "").strip()
@@ -24,7 +24,7 @@ def read_telegram_env(base_dir: str | Path) -> tuple[str, str]:
 
 
 def save_telegram_env(base_dir: str | Path, bot_token: str, chat_id: str) -> Path:
-    """Grava/atualiza TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID em .env preservando demais chaves."""
+    """Creates/updates TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in .env preserving other keys."""
     env_path = Path(base_dir) / ".env"
     lines: list[str] = []
     if env_path.exists():

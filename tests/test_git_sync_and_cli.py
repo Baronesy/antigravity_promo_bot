@@ -130,7 +130,21 @@ def test_cli_run_fixture_dry_run(tmp_path: Path, capsys):
     ])
     assert exit_code == 0
     out = capsys.readouterr().out
-    assert "elegíveis" in out.lower() or "resumo" in out.lower()
+    assert "eligible=" in out.lower() and "summary:" in out.lower()
+
+
+def test_cli_sync_schedule(tmp_path: Path, monkeypatch, capsys):
+    wf_dir = tmp_path / ".github" / "workflows"
+    wf_dir.mkdir(parents=True)
+    wf_file = wf_dir / "monitor.yml"
+    wf_file.write_text("on:\n  schedule:\n    - cron: '*/30 * * * *'\n", encoding="utf-8")
+    (tmp_path / "parameters.py").write_text("SEARCH_INTERVAL_MINUTES = 15\n", encoding="utf-8")
+
+    monkeypatch.chdir(tmp_path)
+    exit_code = cli_main(["sync-schedule"])
+    assert exit_code == 0
+    assert "- cron: '*/15 * * * *'" in wf_file.read_text(encoding="utf-8")
+    assert "*/15 * * * *" in capsys.readouterr().out
 
 
 def test_cli_send_test_works_with_dry_run(tmp_path: Path, monkeypatch):

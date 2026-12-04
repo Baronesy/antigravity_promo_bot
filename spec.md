@@ -1,50 +1,51 @@
-# SPEC: Bot Monitor de Promoções (GitHub Actions + Python)
+# SPEC: Deal Monitor Bot (GitHub Actions + Python)
 
-## 1. Objetivo
+## 1. Objective
 
-Monitorar fontes de ofertas/preços em intervalos agendados via GitHub Actions (sem depender de máquina local ligada), filtrar itens conforme regras definidas e enviar alertas apenas para promoções novas/elegíveis, evitando notificações repetidas.
+Monitor deal/price sources on scheduled intervals via GitHub Actions (without requiring a local machine to stay powered on), filter items according to configurable rules, and send alerts only for new/eligible promotions while preventing duplicate notifications.
 
-## 2. Escopo
+## 2. Scope
 
-### Dentro do escopo
+### In Scope
 
-- Coleta periódica em fontes configuradas (ex.: feeds RSS, endpoints JSON/APIs ou páginas HTML leves).
-- Normalização de dados (título, preço atual, preço de referência/desconto quando disponível, URL canônica e identificador único).
-- Regras de filtragem por palavras-chave, preço máximo e exclusão de termos indesejados.
-- Controle de estado persistente para deduplicação entre execuções agendadas.
-- Envio de alertas via canal configurado (ex.: Telegram Bot API ou Whatsapp).
-- Registro de logs de execução e tratamento seguro de falhas por fonte (uma fonte falhar não derruba as demais).
-- Interface Gráfica que roda o código e tem facil usabilidade pelo usuário
+- Periodic collection from configured sources (e.g., JSON APIs, SSR pages, public Telegram deal channels, RSS feeds, or lightweight HTML pages).
+- Data normalization (title, current price, reference price / discount when available, canonical URL, and stable unique identifier).
+- Filtering rules based on keywords, maximum/minimum price, minimum discount, and excluded terms.
+- Persistent state tracking for deduplication across scheduled runs.
+- Alert delivery through a configured notification channel (Telegram Bot API, with pluggable notifier interface).
+- Structured execution logs and per-source fault isolation (one failing source must not abort the remaining sources).
+- Easy-to-use desktop GUI that runs the monitor and manages rules, sources, parameters, history, and GitHub sync.
 
-### Fora do escopo (v1)
+### Out of Scope (v1)
 
-- Compra automatizada ou interação com checkout/login.
-- Monitoramento em tempo real de alta frequência (intervalos menores que 5–10 minutos).
-- Navegador headless pesado (`Playwright`/`Selenium`) na v1, salvo se a fonte exigir renderização JS indispensável.
+- Automated purchasing, checkout, or authenticated store logins.
+- High-frequency real-time scraping (intervals shorter than 5–10 minutes).
+- Heavy headless browser scraping (`Playwright`/`Selenium`) in v1.
 
-## 3. Entradas e Saídas
+## 3. Inputs and Outputs
 
-- **Entradas:**
-  - Lista de alvos/regras de monitoramento (ex.: `config/targets.yaml` ou `config/targets.json`).
-  - Segredos de ambiente (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` ou credenciais equivalentes).
-  - Histórico de itens já alertados (ex.: `data/seen_offers.json` ou `data/seen_offers.sqlite`).
-  - Prompts pedindo input do usuário caso necessário
-- **Saídas:**
-  - Mensagens formatadas enviadas ao canal de notificação com título, preço, regra atendida e link.
-  - Estado atualizado de itens notificados (com timestamp e chave única).
-  - Resumo no log do workflow (itens avaliados, novos alertas enviados, erros por fonte).
+- **Inputs:**
+  - Targets and filtering rules (`config/targets.yaml`).
+  - Customizable runtime/schedule/HTTP/GUI settings (`parameters.py`).
+  - Environment secrets (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).
+  - History of already notified offers (`data/seen_offers.json`).
+  - Interactive user prompts when credentials are needed (`cli.py setup` or GUI).
+- **Outputs:**
+  - Formatted alert messages sent to the notification channel with title, price, store, coupon, matched rule, and link.
+  - Updated notified-items state (with timestamp, last price, and unique key).
+  - Workflow summary in logs (sources evaluated, matched items, new alerts sent, per-source errors).
 
-## 4. Regras de Negócio e Comportamento
+## 4. Business Rules and Behavior
 
-- **Deduplicação:** um item com o mesmo `offer_id` (ou combinação estável de URL/ID + faixa de preço relevante) não deve gerar novo alerta se já foi notificado dentro da janela de retenção definida.
-- **Isolamento de falhas:** timeouts, HTTP 429/5xx ou mudança temporária de estrutura em uma fonte devem ser capturados, logados e ignorados no restante do ciclo sem abortar o job inteiro.
-- **Segurança de segredos:** tokens e IDs privados nunca devem aparecer hardcoded no código nem impressos em logs.
-- **Agendamento:** execução periódica via `on.schedule` (cron em UTC) e gatilho manual via `workflow_dispatch` para testes.
+- **Deduplication:** an item with the same `offer_id` must not trigger a new alert while inside the configured retention window, unless its price drops by at least the configured threshold.
+- **Fault isolation:** timeouts, HTTP 429/5xx, or temporary HTML layout changes in one source must be caught, logged, and skipped without aborting the entire run.
+- **Secret security:** tokens and private IDs must never be hardcoded or printed in logs or tracebacks.
+- **Scheduling:** periodic execution via `on.schedule` (UTC cron) plus manual `workflow_dispatch` trigger for testing.
 
-## 5. Critérios de Aceite
+## 5. Acceptance Criteria
 
-- [ ] A configuração de alvos e regras de filtro está separada do código principal.
-- [ ] Rodar o script localmente com dados simulados/fixture valida filtro, deduplicação e formatação de mensagem.
-- [ ] Disparar o workflow manualmente (`workflow_dispatch`) no GitHub Actions executa sem erro de autenticação e envia ao menos um alerta de teste válido.
-- [ ] Na segunda execução consecutiva com os mesmos itens, nenhum alerta duplicado é enviado.
-- [ ] Quando uma fonte falha propositalmente (ex.: URL inválida), o workflow registra o aviso e conclui as demais fontes.
+- [x] Target sources and filtering rules are decoupled from application code.
+- [x] Running locally against simulated/fixture data validates filtering, deduplication, and message formatting.
+- [x] Triggering the GitHub Actions workflow manually (`workflow_dispatch`) succeeds with zero auth errors and sends a valid test alert.
+- [x] A consecutive run with identical items sends zero duplicate alerts.
+- [x] When a source fails intentionally (e.g., invalid path/URL), the run logs the failure and completes the remaining sources cleanly.

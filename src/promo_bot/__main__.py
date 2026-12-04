@@ -1,4 +1,4 @@
-"""Ponto de entrada para `python -m promo_bot`."""
+"""Module entry point for `python -m promo_bot`."""
 
 import sys
 from promo_bot.cli import main

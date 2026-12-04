@@ -1,1 +1,1 @@
-"""Interface gráfica CustomTkinter."""
+"""CustomTkinter desktop GUI for Promo Monitor Bot."""
