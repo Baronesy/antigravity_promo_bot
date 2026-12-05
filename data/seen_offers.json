@@ -52,6 +52,19 @@
       "title": "Placa De Vídeo INNO3D RTX 5060 Twin X2 8GB GDDR7 Preta",
       "url": "https://www.promobit.com.br/oferta/placa-de-video-inno3d-rtx-5060-twin-x2-8gb-gddr7-preta-3295424"
     },
+    "promobit:3296139": {
+      "first_seen_at": "2026-12-05T12:16:47+00:00",
+      "last_notified_at": "2026-12-05T12:16:47+00:00",
+      "last_price": 3473.0,
+      "offer_id": "promobit:3296139",
+      "rules": [
+        "NVIDIA RTX 5060ti Series"
+      ],
+      "source_name": "promobit_informatica",
+      "store": "Shopee",
+      "title": "Placa de Video Asus GeForce RTX 5060 Ti Dual OC, 8GB, GDDR7, 128-bit",
+      "url": "https://www.promobit.com.br/oferta/placa-de-video-asus-geforce-rtx-5060-ti-dual-oc-8gb-gddr7-128-bit-3296139"
+    },
     "tg:guigapromos/38189": {
       "first_seen_at": "2026-12-03T23:57:26+00:00",
       "last_notified_at": "2026-12-03T23:57:26+00:00",
@@ -77,6 +90,19 @@
       "store": "Shopee",
       "title": "Placa De Vídeo INNO3D RTX 5060 Twin X2 8GB GDDR7",
       "url": "https://s.shopee.com.br/5pydl1Odot"
+    },
+    "tg:guigapromos/38210": {
+      "first_seen_at": "2026-12-05T12:16:48+00:00",
+      "last_notified_at": "2026-12-05T12:16:48+00:00",
+      "last_price": 3473.0,
+      "offer_id": "tg:guigapromos/38210",
+      "rules": [
+        "NVIDIA RTX 5060ti Series"
+      ],
+      "source_name": "tg_guigapromos",
+      "store": "Shopee",
+      "title": "Placa de video Nvidia ASUS Dual RTX 5060 Ti 8GB GDDR7",
+      "url": "https://s.shopee.com.br/gFwvVTSua"
     },
     "tg:ofertagpu/8523": {
       "first_seen_at": "2026-12-03T23:57:27+00:00",
