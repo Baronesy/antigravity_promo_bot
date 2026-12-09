@@ -65,6 +65,19 @@
       "title": "Placa de Video Asus GeForce RTX 5060 Ti Dual OC, 8GB, GDDR7, 128-bit",
       "url": "https://www.promobit.com.br/oferta/placa-de-video-asus-geforce-rtx-5060-ti-dual-oc-8gb-gddr7-128-bit-3296139"
     },
+    "promobit:3306729": {
+      "first_seen_at": "2026-12-09T06:50:59+00:00",
+      "last_notified_at": "2026-12-09T06:50:59+00:00",
+      "last_price": 2835.0,
+      "offer_id": "promobit:3306729",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "promobit_informatica",
+      "store": "Magazine Luiza",
+      "title": "Placa de Vídeo MSI RTX 5060 Ventus 2X OC 8GB GDDR7 128bits",
+      "url": "https://www.promobit.com.br/oferta/placa-de-video-msi-rtx-5060-ventus-2x-oc-8gb-gddr7-128bits-3306729"
+    },
     "tg:guigapromos/38189": {
       "first_seen_at": "2026-12-03T23:57:26+00:00",
       "last_notified_at": "2026-12-03T23:57:26+00:00",
@@ -135,6 +148,19 @@
       "last_notified_at": "2026-12-08T10:30:57+00:00",
       "last_price": 3473.0,
       "offer_id": "tg:guigapromos/38226",
+      "rules": [
+        "NVIDIA RTX 5060ti Series"
+      ],
+      "source_name": "tg_guigapromos",
+      "store": "Shopee",
+      "title": "Placa de video Nvidia ASUS Dual RTX 5060 Ti 8GB GDDR7",
+      "url": "https://s.shopee.com.br/gFwvVTSua"
+    },
+    "tg:guigapromos/38254": {
+      "first_seen_at": "2026-12-09T06:51:00+00:00",
+      "last_notified_at": "2026-12-09T06:51:00+00:00",
+      "last_price": 3473.0,
+      "offer_id": "tg:guigapromos/38254",
       "rules": [
         "NVIDIA RTX 5060ti Series"
       ],
@@ -220,6 +246,19 @@
       "store": "PEPERAIO HARDWARE OFERTAS",
       "title": "Placa de Video Asus GeForce RTX 5060 Ti Dual OC, 8GB, GDDR7, 128-bit, DUAL-RTX 5060 Ti-O8G",
       "url": "https://s.shopee.com.br/6fjSU0vS3b"
+    },
+    "tg:peperaiohardware/128531": {
+      "first_seen_at": "2026-12-09T06:51:01+00:00",
+      "last_notified_at": "2026-12-09T06:51:01+00:00",
+      "last_price": 3473.0,
+      "offer_id": "tg:peperaiohardware/128531",
+      "rules": [
+        "NVIDIA RTX 5060ti Series"
+      ],
+      "source_name": "tg_peperaiohardware",
+      "store": "PEPERAIO HARDWARE OFERTAS",
+      "title": "Placa de Video Asus GeForce RTX 5060 Ti Dual OC, 8GB, GDDR7, 128-bit, DUAL-RTX 5060 Ti-O8G",
+      "url": "https://s.shopee.com.br/70MKTNgFok"
     }
   },
   "version": 1
