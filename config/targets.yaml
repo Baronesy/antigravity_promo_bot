@@ -200,13 +200,22 @@ sources:
   enabled: true
   params:
     channel: https://t.me/terabyteshopoficial
+- name: Promoções do Guiga
+  type: telegram_channel
+  enabled: true
+  params:
+    channel: https://t.me/guigatudo
+- name: Placas de video do Guiga
+  type: telegram_channel
+  enabled: true
+  params:
+    channel: https://t.me/guigapromos
 rules:
 - id: gpu_rtx_60
   name: NVIDIA RTX 60 Series
   category: PC Gaming Hardware
   enabled: true
   any_keywords:
-  - rtx 4060
   - rtx 5060
   exclude_keywords:
   - notebook
@@ -351,7 +360,7 @@ rules:
   any_keywords:
   - rtx 5060ti
   - rtx 5060 ti
-  - rtx 5060 16gb
+  - rtx 5060ti 16gb
   exclude_keywords:
   - notebook
   - laptop
