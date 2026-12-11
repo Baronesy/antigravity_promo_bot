@@ -195,6 +195,32 @@
       "title": "Placa de Vídeo NVIDIA GeForce MSI RTX 5060 8GB GDDR7 128BITS SHADOW 2X OC - 912-V537-037",
       "url": "https://s.shopee.com.br/7VIQZMt6mN"
     },
+    "tg:ofertagpu/8588": {
+      "first_seen_at": "2026-12-11T20:37:51+00:00",
+      "last_notified_at": "2026-12-11T20:37:51+00:00",
+      "last_price": 2500.0,
+      "offer_id": "tg:ofertagpu/8588",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_ofertagpu",
+      "store": "Quero Placa de Vídeo!!!",
+      "title": "BOT DE ALERTAS MAIS PODEROSO! Nosso BOT DE ALERTAS agora aceita alertas por faixa de preço! Quer aquela RTX 5060 até",
+      "url": "https://t.me/ofertagpu/8588"
+    },
+    "tg:ofertagpu/8602": {
+      "first_seen_at": "2026-12-11T20:37:52+00:00",
+      "last_notified_at": "2026-12-11T20:37:52+00:00",
+      "last_price": 2549.0,
+      "offer_id": "tg:ofertagpu/8602",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_ofertagpu",
+      "store": "Quero Placa de Vídeo!!!",
+      "title": "Gigabyte Placa gráfica GeForce RTX 5060 Eagle OC 8G - 8GB GDDR7, 128 bits, PCI-E 5.0, 2550 MHz Core Clock, 3 x DisplayPort, 1 x HDMI, GV-N5060EAGLE OC-8GD",
+      "url": "https://www.amazon.com.br/dp/B0F6NGCZG2?tag=aceleratag-20&linkCode=ogi&language=pt-BR&th=1"
+    },
     "tg:ofertasadrenaline/61951": {
       "first_seen_at": "2026-12-04T21:23:02+00:00",
       "last_notified_at": "2026-12-04T21:23:02+00:00",
@@ -207,6 +233,19 @@
       "store": "Ofertas Adrenaline",
       "title": "Placa De Vídeo INNO3D RTX 5060 Twin X2 8GB",
       "url": "https://s.shopee.com.br/60TgW0gHXL"
+    },
+    "tg:ofertasadrenaline/62509": {
+      "first_seen_at": "2026-12-11T20:37:55+00:00",
+      "last_notified_at": "2026-12-11T20:37:55+00:00",
+      "last_price": 2549.0,
+      "offer_id": "tg:ofertasadrenaline/62509",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_adrenaline",
+      "store": "Ofertas Adrenaline",
+      "title": "Placa De Vídeo Gigabyte RTX 5060 Eagle OC 8GB",
+      "url": "https://link.amazon/B00L41NmY"
     },
     "tg:peperaiohardware/128022": {
       "first_seen_at": "2026-12-04T21:23:01+00:00",
@@ -311,6 +350,19 @@
       "store": "PEPERAIO HARDWARE OFERTAS",
       "title": "Placa de Vídeo PCI EXP. 8GB/128BITS RTX 5060 PELADN ARMOUR 2X RTX 5060-8GD4 BOX",
       "url": "https://s.shopee.com.br/3g5vhDJpkF"
+    },
+    "tg:peperaiohardware/128878": {
+      "first_seen_at": "2026-12-11T20:37:53+00:00",
+      "last_notified_at": "2026-12-11T20:37:53+00:00",
+      "last_price": 2549.0,
+      "offer_id": "tg:peperaiohardware/128878",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_peperaiohardware",
+      "store": "PEPERAIO HARDWARE OFERTAS",
+      "title": "Gigabyte Placa gráfica GeForce RTX 5060 Eagle OC 8G - 8GB GDDR7, 128 bits, PCI-E 5.0, 2550 MHz Core Clock, 3 x DisplayPort, 1 x HDMI, GV-N5060EAGLE OC-8GD",
+      "url": "https://www.amazon.com.br/dp/B0F6NGCZG2?tag=aceleratag-20&linkCode=ogi&language=pt-BR&th=1"
     }
   },
   "version": 1
