@@ -195,6 +195,19 @@
       "title": "Gigabyte Placa gráfica GeForce RTX 5060 Eagle OC 8G - 8GB GDDR7, 128 bits, PCI-E 5.0, 2550 MHz Core Clock, 3 x DisplayPort, 1 x HDMI, GV-N5060EAGLE OC-8GD",
       "url": "https://link.amazon/B03qf9Bsj"
     },
+    "tg:guigapromos/38363": {
+      "first_seen_at": "2026-12-15T23:49:40+00:00",
+      "last_notified_at": "2026-12-15T23:49:40+00:00",
+      "last_price": 3.23,
+      "offer_id": "tg:guigapromos/38363",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_guigapromos",
+      "store": "KaBuM!",
+      "title": "Placa de Vídeo Zotac Gaming RTX 5060 Twin Edge OC NVIDIA GeForce, 8GB GDDR7, 128-bits, Dual Fan, Ray Tracing, DLSS 4 - ZT-B50600H-10A",
+      "url": "https://tidd.ly/48poCLh"
+    },
     "tg:ofertagpu/8523": {
       "first_seen_at": "2026-12-03T23:57:27+00:00",
       "last_notified_at": "2026-12-03T23:57:27+00:00",
