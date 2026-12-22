@@ -455,6 +455,19 @@
       "store": "PEPERAIO HARDWARE OFERTAS",
       "title": "Placa de Vídeo Gigabyte RTX 5070 Eagle OC 12GB",
       "url": "https://meli.la/2EFK2zL"
+    },
+    "tg:peperaiohardware/130711": {
+      "first_seen_at": "2026-12-22T18:59:57+00:00",
+      "last_notified_at": "2026-12-22T18:59:57+00:00",
+      "last_price": 2716.0,
+      "offer_id": "tg:peperaiohardware/130711",
+      "rules": [
+        "NVIDIA RTX 60 Series"
+      ],
+      "source_name": "tg_peperaiohardware",
+      "store": "PEPERAIO HARDWARE OFERTAS",
+      "title": "Placa de Video Geforce Rtx 5060 8GB Zotac 288 1N780 200Z6",
+      "url": "https://oferta.peperaio.com/001rvrFR-Magalu"
     }
   },
   "version": 1
